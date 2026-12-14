@@ -1,101 +1,85 @@
-# Les Encagés — Le Fichier & Tableau d'Enquête (`nephilim-encages-qol`)
+# Nephilim (2e Édition) × Cthulhu Hack — Système Foundry VTT V14
 
-Module de confort de jeu (QoL) pour **Foundry VTT V14** (compatible V13), conçu pour faire jouer la campagne **Les Encagés** avec le système **Nephilim 2E × Cthulhu Hack** (`nephilim2e` + `cthack-encages`).
+Système non officiel pour **Foundry Virtual Tabletop (V14)** combinant les règles de **Nephilim (2e Édition)** avec les mécaniques d'enquête et de gestion de ressources de **Cthulhu Hack** (*Dés de Ressources* et *Sauvegardes*).
 
-Il simule un **système informatique central d'enquête (« Le Fichier »)** accessible au MJ et aux Joueurs, complété par un **Tableau d'Enquête partagé** en temps réel (sans aucune dépendance externe).
-
----
-
-## Prérequis & Compatibilité
-
-* **Foundry VTT** : V13 / **V14** (vérifié V14)
-* **Système recommandé** : `nephilim2e`
-* **Module recommandé** : `cthack-encages`
-* **Dépendances externes** : aucune (utilise `ApplicationV2` et le `game.socket` natif de Foundry)
+Conçu nativement pour **Foundry V14** (`ApplicationV2`, `ActorSheetV2`, `TypeDataModel`), ce système propose une interface soignée de type *Grimoire* et de nombreux assistants pour fluidifier la création de personnage et le jeu en séance.
 
 ---
 
-## Accès rapide
+## ✨ Fonctionnalités principales
 
-Le module ajoute deux boutons visibles par le **MJ et les Joueurs** dans l'onglet dédié **Nephilim 2E & Modules** (icône Soleil dans la première colonne à gauche de la scène) :
+### 1. Fiche de Personnage Nephilim (*Thème Grimoire Sombre & Or*)
+* **En-tête interactif :** portrait encadré, identité Kaïm & Simulacre, 5 pilules rapides (**Ka Global**, **Vision-Ka**, **Khaïba**, **Narcose**, **Stase**), barre de **Santé cliquable** (*Indemne* à *Mortel*, état *Soigné* et jet de *Résistance à la douleur*).
+* **Onglet principal « Synthèse » (2 colonnes) :**
+  * **Colonne gauche :** Pentacle vectoriel SVG interactif (calcul auto ou manuel, rangs, conjonctions astrologiques, tiroir dépliable pour la Stase, les Cycles basaltiques et les 5 Métamorphoses), **Méta-caractéristiques** (d100 + sauvegardes 1d20), attributs dérivés (*Ka-Soleil, Niveau Social, Éducation, Proches*), **Dés de Ressources Cthulhu Hack** (*Torches, Bagou, Richesse, Respect*) avec bascule *Avantage / Normal / Désavantage*, et bloc **Armes équipées** pour attaquer en un clic.
+  * **Colonne droite (panneau parchemin) :** remonte uniquement vos **Compétences favorites (`★`)** et vos **Sortilèges, Invocations & Formules favoris (`★`)**, classés par catégorie, ainsi que l'accès rapide aux 3 Sciences Occultes et à l'**Énochien** (`Ka × 2`).
+* **Onglet « Simulacre » :** identité civile complète, caractéristiques de base, attributs sociaux (*Opportunité*, *Culture Moderne* calculées automatiquement) et éditeur de biographie.
+* **Onglet « Compétences » :** groupes repliables, filtre Favoris, gestion Nephilim / Simulacre, spécialités libres et **marques d'XP** (`✓`, `○`, `✕`, `★`).
+* **Onglet « Sciences Occultes » :** Magie, Kabbale et Alchimie classées par cercle avec descriptions dépliables, suivi des doses et multiplicateurs journaliers d'Alchimie.
+* **Onglets « Équipement » & « Notes & Stase » :** gestion des armes, armures équipables, incarnations passées, artefacts/refuges, localisation de la stase et éditeur `<prose-mirror>` pleine hauteur.
+* **Pied de page fixe :** affichage en direct des **Éphémérides du jour**, statut de la Passe d'armes, accès direct à la **Table de Résolution Universelle** (avec convertisseur `% → POT ÷ 5`), au **Jet de Potentiel** et au **Modificateur global**.
 
-* **Le Fichier — Terminal d'Enquête** : ouvre le terminal central (Aides de Jeu, PV, Personnes d'intérêt, Collègues, Requêtes).
-* **Tableau d'Enquête Partagé** : ouvre directement le tableau collaboratif.
+### 2. Fiches PNJ & Créatures différenciées
+* **Humain / PNJ (*Thème Ardoise Bleutée & Argent*) :** barre de santé cliquable, caractéristiques + Ka-Soleil, armes/armures, compétences rapides et notes.
+* **Créature / Entité (*Thème Obsidienne & Améthyste*) :** Ka / Contrat avec jet `Ka × 3`, élément, Monde/Séphirah, protections physique/magique, clause de rupture et pouvoirs.
 
----
+### 3. Assistants & Outils MJ
+* **Assistant d'Incarnation (`IncarnationWizardApp`) :**
+  * Catalogue complet des **21 Époques d'Incarnation** (Livre de base + ajouts du supplément *Le Compagnon*).
+  * Deux modes : **Création standard (2d6)** et **Nephilim préexistant (saisie libre)**.
+  * Gestion automatique du Vécu, de la Sapience, des simulacres, des intrigues occultes, des jets de remise en stase (1d6), des choix exclusifs et de la sélection directe des sorts depuis les compendiums.
+* **Assistant de Progression (Effet Prométhée) :** suivi et résolution des marques XP accumulées en partie.
+* **Panneau MJ Éphémérides & Conjonctions :** changement du jour planétaire, du mois zodiacal et du modificateur astrologique appliqué automatiquement aux fiches.
+* **Moteur de jets complet :** d100 Nephilim 2E (critiques, marges, risque d'Ombre sur échec critique du Simulacre), Khaïba, Narcose, Sauvegardes 1d20 et dégradation des Dés de Ressources en un clic depuis le chat.
 
-## Fonctionnalités
-
-### 1. Aides de Jeu (classement automatique & partage 1 clic)
-* Lit les Journaux du dossier configuré (`Aides de Jeu` par défaut, même sans sous-dossiers) et les classe automatiquement par mots-clés en **7 catégories** (*PV/Rapports/Analyses*, *Presse*, *Lettres/Carnets*, *Photos/Plans*, *Fiches/Identités*, *Occulte/Énigmes*, *Autres*).
-* **Côté MJ** : pastille de statut (**Partagée** / **Confidentielle**), filtres rapides (*Toutes / Partagées / Masquées*), recatégorisation manuelle, partage en 1 clic (`ownership.default`) et projection à tous les joueurs.
-* **Côté PJ** : accès uniquement aux pièces partagées, badge **NOUVEAU** jusqu'à la première lecture, recherche par mot-clé et filtre par catégorie.
-* **Lecteur intégré** : lecture directe dans le terminal, clic sur les images pour zoomer (`ImagePopout`), bouton **Détacher** (ouvre la fiche Journal Foundry) et bouton **Épingler** (envoie la pièce sur le Tableau d'Enquête).
-
-### 2. PV d'Enquête (`Dossier SRA-2013/05-VG`)
-* Liste les pages du Journal de PV dans l'ordre.
-* **Partage chirurgical page par page** : partager un PV passe automatiquement le Journal parent en `LIMITED` et uniquement la page choisie en `OBSERVER`, sans exposer les autres PV.
-* Préserve la mise en page officielle des PV dans le lecteur intégré.
-
-### 3. Personnes d'intérêt & Collègues
-* **Personnes d'intérêt** : branché par défaut sur le dossier de Journaux `PNJ/Tuerie de Villegouge`.
-* **Collègues** : branché par défaut sur le dossier de Journaux `PNJ/Loi`.
-* Affiche automatiquement les portraits en miniature dans la liste, avec partage en 1 clic, lecture intégrée et épinglage direct en carte PNJ sur le Tableau d'Enquête.
-
-### 4. Notes d'enquête partagées des PJ
-* Disponible en bas du lecteur intégré sur chaque **Aide de Jeu**, **PV**, **Personne d'intérêt** et **Collègue**.
-* Les joueurs (et le MJ) peuvent consigner des observations, hypothèses ou alibis horodatés et signés du nom de leur personnage.
-* Un compteur jaune s'affiche dans la liste de gauche dès qu'une fiche contient des notes.
-
-### 5. Requêtes & Réquisitions au Fichier
-* **Côté PJ** : formulaire d'enregistrement (*Immatriculation SIV*, *Réquisition financière/bancaire*, *Réquisition téléphonique / FADETTES*, *Casier TAJ / FPR*, *Demande d'analyse IRGCN / PTS*, *État civil / Cadastre*, *Autre*). Chaque requête est numérotée (`REQ-001`, etc.), horodatée et chuchotée au MJ dans le chat.
-* **Côté MJ** : gestion du statut (*En attente*, *En cours*, *Traitée*, *Sans résultat / Refusée*), rédaction d'une réponse officielle et possibilité de **lier une AdJ, un PV ou une fiche PNJ** (avec partage automatique dès le passage en *Traitée*).
-
-### 6. Tableau d'Enquête Partagé
-* **Collaboratif en temps réel** (MJ + PJ) avec déplacement du fond, zoom à la molette et mode fenêtre agrandie.
-* **3 types de cartes** :
-  * **Notes / Post-it** (5 couleurs, titre et texte modifiables).
-  * **Pièces / Fiches** (AdJ, PV, PNJ) avec bouton **Ouvrir** vers le document.
-  * **PNJ / Photos** (depuis un Acteur Foundry ou une URL libre) avec cadre portrait.
-* **Glisser-déposer natif** : glissez directement un Journal, une Page ou un Acteur depuis Foundry sur le Tableau pour l'épingler.
-* **Fils de couleur à angles** : 6 couleurs, libellé optionnel, et **punaises d'angle** pour courber les fils :
-  * **Double-clic** sur un fil : ajoute un angle (ou bouton *+ Angle* dans l'édition du fil).
-  * **Glisser-déposer** sur une punaise d'angle : déforme le fil en direct.
-  * **Clic droit** sur une punaise d'angle : supprime l'angle (ou bouton *Tendre droit* pour tout réinitialiser).
+### 4. Compendiums & Confort de jeu
+* **7 Compendiums organisés en dossiers :**
+  * *Sciences Occultes :* Sortilèges (Magie), Invocations (Kabbale), Formules & Spagyrie (Alchimie).
+  * *Équipement & Incarnations :* Armes & Orichalque, Armures & Protections, Équipement / Focus / Artefacts, Époques d'Incarnation.
+* **Visionneuse d'images zoomable & scrollable (`ImagePopout`) :** barre de zoom (`+`, `−`, `1:1`, `Ajuster`), molette centrée sur le curseur et déplacement au clic-glisser pour les aides de jeu.
+* **Styles dédiés pour les Journaux :** feuilles de style isolées pour intégrer des **PV d'enquête / Portail Gendarmerie** (`.page-sheet`, `.portal-container`, `.pv-page`) et des pages **Herméthèque / Volet Occulte** (`.sanctuary-container`, `.arcane-page`) sans altérer les journaux classiques.
 
 ---
 
-## Installation
+## 📦 Installation & Mise à jour (Foundry VTT V14)
 
-1. Copiez le dossier `nephilim-encages-qol` dans votre répertoire Foundry `Data/modules/`.
-2. Dans votre monde Foundry (`nephilim2e`), activez **Les Encagés — Le Fichier & Tableau d'Enquête (QoL)** dans *Gestion des modules*.
-3. Rechargez la page (**Ctrl + F5**).
+### Installation via le Manifeste (recommandé)
+1. Ouvrez Foundry VTT V14 et allez dans **Game Systems** → **Install System**.
+2. Collez l'URL de manifeste suivante dans le champ **Manifest URL** :
+   ```text
+   https://github.com/tigloux/nephilim2e/releases/latest/download/system.json
+   ```
+3. Cliquez sur **Install**. Les futures mises à jour seront détectées automatiquement par Foundry grâce au lien `latest`.
 
----
-
-## Configuration (Paramètres du module)
-
-Tous les chemins de dossiers sont personnalisables dans *Paramètres de configuration → Paramètres des modules* :
-
-| Paramètre | Valeur par défaut | Description |
-| :--- | :--- | :--- |
-| **Dossier des Aides de Jeu** | `Aides de Jeu` | Dossier de Journaux contenant les AdJ. |
-| **Journal des PV d'Enquête** | `Dossier SRA-2013/05-VG` | Journal regroupant les pages de PV. |
-| **Dossier des Personnes d'intérêt** | `PNJ/Tuerie de Villegouge` | Chemin du dossier de Journaux des personnes d'intérêt. |
-| **Dossier des Collègues** | `PNJ/Loi` | Chemin du dossier de Journaux des collègues. |
+### Installation manuelle
+1. Téléchargez l'archive `nephilim2e.zip` depuis la page des [Releases GitHub](https://github.com/tigloux/nephilim2e/releases).
+2. Extrayez son contenu dans votre dossier Foundry `Data/systems/nephilim2e/` (le fichier `system.json` doit se trouver directement à la racine de ce dossier).
+3. Redémarrez Foundry VTT.
 
 ---
 
-## API Macros
+## 🗂️ Structure du dépôt
 
-Le module expose une API pour vos macros personnalisées :
-
-```js
-const api = game.modules.get("nephilim-encages-qol")?.api;
-api?.openTerminal();    // Ouvre sur les Aides de Jeu
-api?.openPv();          // Ouvre sur les PV d'Enquête
-api?.openPoi();         // Ouvre sur les Personnes d'intérêt
-api?.openColleagues();  // Ouvre sur les Collègues
-api?.openRequests();    // Ouvre sur les Requêtes
-api?.openBoard();       // Ouvre sur le Tableau d'Enquête
+```text
+nephilim2e/
+├── system.json             # Manifeste du système Foundry V14
+├── nephilim2e.mjs          # Point d'entrée ES Module
+├── assets/                 # Ressources graphiques (pentacle, icônes)
+├── lang/                   # Traduction française (fr.json)
+├── module/
+│   ├── apps/               # Assistants (Incarnation, Progression, Éphémérides)
+│   ├── data/               # TypeDataModels (Actors & Items)
+│   ├── helpers/            # Moteurs de jets, combat, sciences occultes
+│   └── sheets/             # ActorSheetV2 (Nephilim, Humain, Créature) & ItemSheetV2
+├── packs/                  # Compendiums (sorts, équipements, incarnations)
+├── styles/                 # Feuille de styles (nephilim2e.css)
+└── templates/              # Templates Handlebars (fiches & dialogues)
 ```
+
+---
+
+## ⚖️ Licence & Mentions légales
+
+* **Nephilim** est une marque déposée et un jeu de rôle créé par Fabrice Lamidey et Frédéric Weil (édité par Multisim / Mnémos).
+* **The Cthulhu Hack** est un jeu de rôle créé par Paul Baldowski (édité en français par Les XII Singes).
+* Ce système Foundry VTT est un projet communautaire **non officiel et à but non lucratif**, réalisé par des fans pour faciliter le jeu en ligne.
