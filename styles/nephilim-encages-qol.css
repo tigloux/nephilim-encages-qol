@@ -1,0 +1,280 @@
+/* ==========================================================================
+   Les Encagés QoL — Le Fichier & Tableau d'Enquête
+   Strictement confiné à .nephilim-encages-qol pour ne jamais impacter nephilim2e
+   ========================================================================== */
+
+.nephilim-encages-qol .window-content {
+  padding: 0;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.nephilim-encages-qol .neq-shell {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+
+.nephilim-encages-qol .neq-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  background: linear-gradient(90deg, #0b1324 0%, #13223b 60%, #0f172a 100%);
+  border-bottom: 2px solid #2563eb;
+  flex-shrink: 0;
+}
+
+.nephilim-encages-qol .neq-brand { display: flex; align-items: center; gap: 8px; }
+.nephilim-encages-qol .neq-brand-icon { font-size: 20px; color: #38bdf8; }
+.nephilim-encages-qol .neq-brand-text { display: flex; flex-direction: column; line-height: 1.15; }
+.nephilim-encages-qol .neq-brand-title { font-family: "Consolas", monospace; font-weight: 700; font-size: 12.5px; letter-spacing: 0.06em; color: #f8fafc; }
+.nephilim-encages-qol .neq-brand-sub { font-size: 10.5px; color: #94a3b8; }
+
+.nephilim-encages-qol .neq-tabs { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.nephilim-encages-qol .neq-tab {
+  display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px;
+  border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1;
+  font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.15s ease;
+}
+.nephilim-encages-qol .neq-tab:hover { background: #273549; color: #fff; border-color: #475569; }
+.nephilim-encages-qol .neq-tab.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; box-shadow: 0 0 10px rgba(59, 130, 246, 0.35); }
+
+.nephilim-encages-qol .neq-badge { background: rgba(15, 23, 42, 0.65); color: #e2e8f0; font-size: 10.5px; padding: 1px 5px; border-radius: 10px; font-family: "Consolas", monospace; }
+.nephilim-encages-qol .neq-badge-new { background: #10b981; color: #052e16; font-weight: 700; }
+.nephilim-encages-qol .neq-badge-warn { background: #f59e0b; color: #1c1917; font-weight: 700; }
+
+.nephilim-encages-qol .neq-icon-btn {
+  width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; cursor: pointer;
+}
+.nephilim-encages-qol .neq-icon-btn:hover { background: #334155; color: #fff; }
+
+.nephilim-encages-qol .neq-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 5px 10px; border-radius: 5px; border: 1px solid #334155; background: #1e293b;
+  color: #e2e8f0; font-size: 12px; font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.nephilim-encages-qol .neq-btn:hover { background: #334155; color: #fff; }
+.nephilim-encages-qol .neq-btn-primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+.nephilim-encages-qol .neq-btn-primary:hover { background: #1d4ed8; }
+.nephilim-encages-qol .neq-btn-success { background: #059669; border-color: #10b981; color: #fff; }
+.nephilim-encages-qol .neq-btn-active { background: #dc2626; border-color: #f87171; color: #fff; }
+.nephilim-encages-qol .neq-btn-full { width: 100%; padding: 8px 12px; }
+.nephilim-encages-qol .neq-btn-sm { padding: 4px 8px; font-size: 11.5px; }
+
+.nephilim-encages-qol .neq-mini-btn {
+  width: 26px; height: 26px; display: inline-flex; align-items: center; justify-content: center;
+  border-radius: 4px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; cursor: pointer; font-size: 11px;
+}
+.nephilim-encages-qol .neq-mini-btn:hover { background: #334155; color: #fff; }
+.nephilim-encages-qol .neq-mini-btn.btn-shared { background: rgba(16, 185, 129, 0.2); border-color: #10b981; color: #34d399; }
+.nephilim-encages-qol .neq-mini-btn.neq-btn-danger:hover { background: #991b1b; border-color: #ef4444; color: #fff; }
+
+.nephilim-encages-qol .neq-split-pane { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+.nephilim-encages-qol .neq-sidebar {
+  width: 340px; min-width: 280px; max-width: 420px; background: #111827;
+  border-right: 1px solid #1e293b; display: flex; flex-direction: column; min-height: 0;
+}
+.nephilim-encages-qol .neq-sidebar-controls { padding: 10px; border-bottom: 1px solid #1e293b; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+.nephilim-encages-qol .neq-search-wrap { position: relative; display: flex; align-items: center; }
+.nephilim-encages-qol .neq-search-wrap i { position: absolute; left: 9px; color: #64748b; font-size: 12px; }
+
+.nephilim-encages-qol .neq-search-input,
+.nephilim-encages-qol .neq-category-filter,
+.nephilim-encages-qol .neq-assign-category {
+  width: 100%; background: #0f172a; color: #e2e8f0; border: 1px solid #334155; border-radius: 5px; padding: 5px 8px; font-size: 12.5px;
+}
+.nephilim-encages-qol .neq-search-input { padding-left: 28px; }
+.nephilim-encages-qol .neq-share-filters { display: flex; gap: 5px; }
+.nephilim-encages-qol .neq-chip {
+  flex: 1; padding: 4px 6px; font-size: 11.5px; border-radius: 4px; border: 1px solid #334155; background: #1e293b; color: #94a3b8; cursor: pointer;
+}
+.nephilim-encages-qol .neq-chip.active { background: #1d4ed8; border-color: #60a5fa; color: #fff; }
+.nephilim-encages-qol .neq-list-scroll { flex: 1; overflow-y: auto; padding: 8px; }
+.nephilim-encages-qol .neq-cat-group { margin-bottom: 12px; }
+.nephilim-encages-qol .neq-cat-header {
+  display: flex; align-items: center; gap: 7px; padding: 5px 8px; font-size: 11.5px; font-weight: 700;
+  text-transform: uppercase; letter-spacing: 0.05em; color: #38bdf8; background: rgba(30, 41, 59, 0.7); border-radius: 4px; margin-bottom: 4px;
+}
+.nephilim-encages-qol .neq-cat-count { margin-left: auto; font-family: "Consolas", monospace; color: #94a3b8; }
+.nephilim-encages-qol .neq-item-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+.nephilim-encages-qol .neq-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 6px 8px;
+  border-radius: 5px; border: 1px solid transparent; background: rgba(30, 41, 59, 0.4); cursor: pointer;
+}
+.nephilim-encages-qol .neq-item:hover { background: rgba(51, 65, 85, 0.7); }
+.nephilim-encages-qol .neq-item.selected { background: rgba(37, 99, 235, 0.28); border-color: #3b82f6; }
+.nephilim-encages-qol .neq-item.is-hidden .neq-item-title { color: #94a3b8; }
+.nephilim-encages-qol .neq-item-main { display: flex; align-items: center; gap: 7px; min-width: 0; flex: 1; }
+.nephilim-encages-qol .neq-item-title { font-size: 12.5px; color: #f1f5f9; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.nephilim-encages-qol .neq-item-avatar { width: 22px; height: 22px; border-radius: 50%; object-fit: cover; border: 1px solid #475569; flex-shrink: 0; }
+.nephilim-encages-qol .neq-status-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.nephilim-encages-qol .dot-shared { background: #10b981; box-shadow: 0 0 6px #10b981; }
+.nephilim-encages-qol .dot-hidden { background: #475569; }
+.nephilim-encages-qol .neq-new-pill { background: #10b981; color: #022c22; font-size: 9.5px; font-weight: 800; padding: 1px 5px; border-radius: 3px; flex-shrink: 0; }
+.nephilim-encages-qol .neq-note-count {
+  display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 700;
+  color: #fbbf24; background: rgba(245, 158, 11, 0.15); border: 1px solid rgba(245, 158, 11, 0.4);
+  padding: 1px 5px; border-radius: 10px; flex-shrink: 0;
+}
+.nephilim-encages-qol .neq-item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+
+.nephilim-encages-qol .neq-reader-pane { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; background: #0f172a; }
+.nephilim-encages-qol .neq-reader-header {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 16px;
+  background: #1e293b; border-bottom: 1px solid #334155; flex-shrink: 0;
+}
+.nephilim-encages-qol .neq-reader-title-block h2 { margin: 0; font-size: 16px; color: #f8fafc; border: none; }
+.nephilim-encages-qol .neq-reader-meta { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.nephilim-encages-qol .neq-reader-meta .neq-assign-category { width: auto; padding: 2px 6px; font-size: 11.5px; }
+.nephilim-encages-qol .neq-status-pill { display: inline-flex; align-items: center; gap: 5px; font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.nephilim-encages-qol .pill-shared { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+.nephilim-encages-qol .pill-hidden { background: rgba(100, 116, 139, 0.25); color: #cbd5e1; border: 1px solid #475569; }
+.nephilim-encages-qol .neq-reader-toolbar { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.nephilim-encages-qol .neq-subpages-bar { display: flex; gap: 4px; padding: 6px 14px; background: #111827; border-bottom: 1px solid #1e293b; overflow-x: auto; flex-shrink: 0; }
+.nephilim-encages-qol .neq-subpage-tab { padding: 4px 10px; font-size: 12px; border-radius: 4px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; cursor: pointer; }
+.nephilim-encages-qol .neq-subpage-tab.active { background: #2563eb; border-color: #60a5fa; color: #fff; }
+
+.nephilim-encages-qol .neq-reader-body { flex: 1; overflow-y: auto; padding: 18px 22px; background: #f8fafc; color: #1e293b; }
+.nephilim-encages-qol .neq-reader-body:has(.sanctuary-container),
+.nephilim-encages-qol .neq-reader-body:has(.arcane-page) { background: #0d0b12; padding: 12px; }
+.nephilim-encages-qol .neq-reader-body:has(.page-sheet),
+.nephilim-encages-qol .neq-reader-body:has(.portal-container) { background: #e2e8f0; padding: 16px; }
+.nephilim-encages-qol .neq-reader-content img,
+.nephilim-encages-qol .neq-reader-image-wrap img { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
+.nephilim-encages-qol .neq-reader-image-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+/* --- Notes d'enquête des PJ --- */
+.nephilim-encages-qol .neq-item-notes-box { margin-top: 24px; padding: 14px 16px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
+.nephilim-encages-qol .neq-notes-header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
+.nephilim-encages-qol .neq-note-form { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; }
+.nephilim-encages-qol .neq-note-form textarea { flex: 1; background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 5px; padding: 6px 9px; font-size: 12.5px; resize: vertical; }
+.nephilim-encages-qol .neq-notes-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.nephilim-encages-qol .neq-note-entry { background: rgba(15, 23, 42, 0.7); border-left: 3px solid #f59e0b; border-radius: 4px; padding: 8px 10px; }
+.nephilim-encages-qol .neq-note-meta { display: flex; align-items: center; gap: 8px; font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+.nephilim-encages-qol .neq-note-meta strong { color: #fbbf24; }
+.nephilim-encages-qol .neq-note-del { margin-left: auto; background: transparent; border: none; color: #94a3b8; cursor: pointer; padding: 2px 4px; font-size: 11px; }
+.nephilim-encages-qol .neq-note-del:hover { color: #ef4444; }
+.nephilim-encages-qol .neq-note-text { margin: 0; font-size: 12.5px; color: #f1f5f9; white-space: pre-wrap; }
+
+.nephilim-encages-qol .neq-reader-placeholder,
+.nephilim-encages-qol .neq-empty-state { display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 36px 20px; color: #64748b; height: 100%; }
+.nephilim-encages-qol .neq-reader-placeholder i,
+.nephilim-encages-qol .neq-empty-state i { font-size: 36px; margin-bottom: 10px; color: #475569; }
+.nephilim-encages-qol .neq-hint { font-size: 12px; color: #94a3b8; }
+
+/* --- Requêtes --- */
+.nephilim-encages-qol .neq-requests-pane { display: flex; flex: 1; min-height: 0; overflow: hidden; }
+.nephilim-encages-qol .neq-req-form-col { width: 360px; min-width: 300px; padding: 14px; background: #111827; border-right: 1px solid #1e293b; overflow-y: auto; }
+.nephilim-encages-qol .neq-panel-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; }
+.nephilim-encages-qol .neq-panel-card h3 { margin: 0 0 6px 0; font-size: 14.5px; color: #38bdf8; border: none; }
+.nephilim-encages-qol .neq-req-form { display: flex; flex-direction: column; gap: 10px; margin-top: 10px; }
+.nephilim-encages-qol .neq-field { display: flex; flex-direction: column; gap: 4px; }
+.nephilim-encages-qol .neq-field label { font-size: 12px; font-weight: 600; color: #cbd5e1; }
+.nephilim-encages-qol .neq-field input,
+.nephilim-encages-qol .neq-field select,
+.nephilim-encages-qol .neq-field textarea { background: #0f172a; color: #f8fafc; border: 1px solid #334155; border-radius: 5px; padding: 6px 8px; font-size: 12.5px; }
+.nephilim-encages-qol .neq-requests-scroll { flex: 1; overflow-y: auto; padding: 14px 18px; }
+.nephilim-encages-qol .neq-req-list-header h3 { margin: 0 0 12px 0; font-size: 15px; color: #f1f5f9; border: none; }
+.nephilim-encages-qol .neq-req-cards { display: flex; flex-direction: column; gap: 10px; }
+.nephilim-encages-qol .neq-req-card { background: #1e293b; border: 1px solid #334155; border-left: 4px solid #64748b; border-radius: 6px; padding: 12px 14px; }
+.nephilim-encages-qol .neq-req-card.status-pending { border-left-color: #f59e0b; }
+.nephilim-encages-qol .neq-req-card.status-progress { border-left-color: #38bdf8; }
+.nephilim-encages-qol .neq-req-card.status-done { border-left-color: #10b981; }
+.nephilim-encages-qol .neq-req-card.status-rejected { border-left-color: #ef4444; }
+.nephilim-encages-qol .neq-req-card-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 8px; }
+.nephilim-encages-qol .neq-req-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.nephilim-encages-qol .neq-req-code { font-family: "Consolas", monospace; font-weight: 700; font-size: 12px; padding: 2px 6px; background: #0f172a; color: #38bdf8; border-radius: 4px; }
+.nephilim-encages-qol .neq-req-type { font-size: 13px; font-weight: 600; color: #f8fafc; }
+.nephilim-encages-qol .neq-req-head-right { display: flex; align-items: center; gap: 6px; }
+.nephilim-encages-qol .neq-req-status { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 10px; }
+.nephilim-encages-qol .neq-req-status.status-pending { background: rgba(245, 158, 11, 0.2); color: #fbbf24; }
+.nephilim-encages-qol .neq-req-status.status-progress { background: rgba(56, 189, 248, 0.2); color: #38bdf8; }
+.nephilim-encages-qol .neq-req-status.status-done { background: rgba(16, 185, 129, 0.2); color: #34d399; }
+.nephilim-encages-qol .neq-req-status.status-rejected { background: rgba(239, 68, 68, 0.2); color: #f87171; }
+.nephilim-encages-qol .neq-req-target { font-size: 13.5px; color: #f1f5f9; margin-bottom: 4px; }
+.nephilim-encages-qol .neq-req-details { margin: 4px 0 8px 0; font-size: 12.5px; color: #cbd5e1; white-space: pre-wrap; }
+.nephilim-encages-qol .neq-req-meta { display: flex; gap: 14px; font-size: 11.5px; color: #94a3b8; }
+.nephilim-encages-qol .neq-req-response { margin-top: 10px; padding: 8px 10px; background: rgba(15, 23, 42, 0.75); border-left: 3px solid #10b981; border-radius: 4px; }
+.nephilim-encages-qol .neq-req-response-label { font-size: 11px; font-weight: 700; color: #34d399; text-transform: uppercase; margin-bottom: 3px; }
+.nephilim-encages-qol .neq-req-response p { margin: 0; font-size: 12.5px; color: #e2e8f0; white-space: pre-wrap; }
+.nephilim-encages-qol .neq-req-attachment { margin-top: 8px; }
+
+/* --- Tableau d'Enquête --- */
+.nephilim-encages-qol .neq-board-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
+.nephilim-encages-qol .neq-board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #111827; border-bottom: 1px solid #334155; flex-wrap: wrap; flex-shrink: 0; }
+.nephilim-encages-qol .neq-board-group { display: flex; align-items: center; gap: 6px; }
+.nephilim-encages-qol .neq-color-swatches { display: flex; align-items: center; gap: 5px; padding: 3px 6px; background: #1e293b; border-radius: 5px; border: 1px solid #334155; }
+.nephilim-encages-qol .neq-swatch { width: 18px; height: 18px; border-radius: 50%; border: 2px solid transparent; cursor: pointer; padding: 0; }
+.nephilim-encages-qol .neq-swatch.active { border-color: #ffffff; transform: scale(1.18); box-shadow: 0 0 6px rgba(255, 255, 255, 0.7); }
+.nephilim-encages-qol .neq-zoom-pct { font-family: "Consolas", monospace; font-size: 12px; min-width: 42px; text-align: center; color: #cbd5e1; }
+.nephilim-encages-qol .neq-board-viewport {
+  position: relative; flex: 1; overflow: hidden; cursor: grab; background-color: #1c2430;
+  background-image: radial-gradient(rgba(148, 163, 184, 0.18) 1px, transparent 1px), linear-gradient(135deg, #1b222c 0%, #151b24 100%);
+  background-size: 24px 24px, 100% 100%;
+}
+.nephilim-encages-qol .neq-board-viewport.is-panning { cursor: grabbing; }
+.nephilim-encages-qol .neq-board-viewport.is-link-mode { cursor: crosshair; }
+.nephilim-encages-qol .neq-board-viewport.is-drop-target { outline: 3px dashed #38bdf8; outline-offset: -6px; }
+.nephilim-encages-qol .neq-board-hint { position: absolute; bottom: 10px; left: 12px; z-index: 10; padding: 4px 10px; border-radius: 4px; background: rgba(15, 23, 42, 0.85); color: #94a3b8; font-size: 11px; pointer-events: none; }
+.nephilim-encages-qol .neq-board-canvas { position: absolute; top: 0; left: 0; width: 4000px; height: 4000px; transform-origin: 0 0; }
+.nephilim-encages-qol .neq-board-svg { position: absolute; top: 0; left: 0; pointer-events: none; z-index: 1; }
+.nephilim-encages-qol .neq-board-link { pointer-events: stroke; cursor: pointer; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.65)); }
+.nephilim-encages-qol .neq-board-link:hover { stroke-width: 5; }
+
+.nephilim-encages-qol .neq-bend-handle {
+  position: absolute; width: 14px; height: 14px; border-radius: 50%; transform: translate(-50%, -50%);
+  z-index: 4; background: #0f172a; border: 3px solid #e74c3c; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+  cursor: move; transition: transform 0.1s ease;
+}
+.nephilim-encages-qol .neq-bend-handle:hover,
+.nephilim-encages-qol .neq-bend-handle.is-dragging { transform: translate(-50%, -50%) scale(1.3); background: #f8fafc; }
+
+.nephilim-encages-qol .neq-link-label {
+  position: absolute; transform: translate(-50%, -50%); z-index: 3; padding: 2px 8px;
+  border-radius: 12px; border: 2px solid #e74c3c; background: rgba(15, 23, 42, 0.92); color: #f8fafc;
+  font-size: 11px; font-weight: 600; cursor: pointer; white-space: nowrap; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.5);
+}
+.nephilim-encages-qol .neq-link-label:hover { background: #1e293b; }
+
+.nephilim-encages-qol .neq-board-card {
+  position: absolute; width: 220px; z-index: 2; border-radius: 5px; border: 1px solid #475569;
+  background: #f8fafc; color: #1e293b; padding: 10px 10px 8px 10px; box-shadow: 0 6px 16px rgba(0, 0, 0, 0.45);
+  user-select: none; cursor: move; display: flex; flex-direction: column; gap: 6px;
+}
+.nephilim-encages-qol .neq-board-card.neq-card-handout { background: #eff6ff; border: 1px solid #3b82f6; }
+.nephilim-encages-qol .neq-board-card.neq-card-npc { background: #f1f5f9; border: 1px solid #64748b; }
+.nephilim-encages-qol .neq-board-card.is-dragging { z-index: 20; box-shadow: 0 12px 24px rgba(0, 0, 0, 0.65); }
+.nephilim-encages-qol .neq-board-card.is-link-source { outline: 3px solid #facc15; box-shadow: 0 0 16px rgba(250, 204, 21, 0.65); }
+.nephilim-encages-qol .neq-pin {
+  position: absolute; top: -7px; left: 50%; transform: translateX(-50%); width: 14px; height: 14px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #f87171, #991b1b); border: 1px solid #450a0a; box-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+}
+.nephilim-encages-qol .neq-card-header { display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.nephilim-encages-qol .neq-card-badge { font-size: 9.5px; font-weight: 800; letter-spacing: 0.05em; opacity: 0.75; }
+.nephilim-encages-qol .neq-card-actions { display: flex; gap: 3px; }
+.nephilim-encages-qol .neq-card-btn {
+  width: 20px; height: 20px; border-radius: 3px; border: none; background: rgba(15, 23, 42, 0.12);
+  color: inherit; cursor: pointer; font-size: 10px; display: inline-flex; align-items: center; justify-content: center;
+}
+.nephilim-encages-qol .neq-card-btn:hover { background: rgba(15, 23, 42, 0.28); }
+.nephilim-encages-qol .neq-card-btn-del:hover { background: #dc2626; color: #fff; }
+.nephilim-encages-qol .neq-card-photo { width: 100%; max-height: 150px; overflow: hidden; border-radius: 3px; border: 2px solid #fff; box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25); background: #0f172a; }
+.nephilim-encages-qol .neq-card-photo img { width: 100%; height: 100%; max-height: 150px; object-fit: cover; display: block; }
+.nephilim-encages-qol .neq-card-title { font-weight: 700; font-size: 13px; line-height: 1.25; word-break: break-word; }
+.nephilim-encages-qol .neq-card-body { font-size: 12px; line-height: 1.35; white-space: pre-wrap; word-break: break-word; opacity: 0.9; }
+.nephilim-encages-qol .neq-card-footer { display: flex; align-items: center; justify-content: space-between; gap: 6px; margin-top: 2px; padding-top: 4px; border-top: 1px solid rgba(15, 23, 42, 0.12); }
+.nephilim-encages-qol .neq-card-author { font-size: 10px; opacity: 0.7; font-style: italic; }
+.nephilim-encages-qol .neq-card-open-btn { padding: 2px 7px; font-size: 10.5px; font-weight: 700; border-radius: 3px; border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer; }
+.nephilim-encages-qol .neq-card-open-btn:hover { background: #1d4ed8; }
+
+.neq-dialog-form { display: flex; flex-direction: column; gap: 10px; }
+.neq-dialog-form .form-group { display: flex; flex-direction: column; gap: 4px; }

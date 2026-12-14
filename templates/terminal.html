@@ -1,0 +1,705 @@
+<div class="neq-shell">
+  <header class="neq-topbar">
+    <div class="neq-brand">
+      <i class="fa-solid fa-shield-halved neq-brand-icon"></i>
+      <div class="neq-brand-text">
+        <span class="neq-brand-title">LE FICHIER // ENQUÊTE</span>
+        <span class="neq-brand-sub">SRA-2013/05-VG — {{#if isGM}}MJ{{else}}Enquêteur{{/if}}</span>
+      </div>
+    </div>
+
+    <nav class="neq-tabs">
+      <button type="button" class="neq-tab {{#if isHandoutsTab}}active{{/if}}" data-action="switchTab" data-tab="handouts">
+        <i class="fa-solid fa-folder-open"></i>
+        <span>Aides de Jeu</span>
+        <span class="neq-badge">{{#if isGM}}{{sharedHandoutsCount}}/{{totalHandouts}}{{else}}{{totalHandouts}}{{/if}}</span>
+        {{#if newHandoutsCount}}<span class="neq-badge neq-badge-new">{{newHandoutsCount}}</span>{{/if}}
+      </button>
+
+      <button type="button" class="neq-tab {{#if isPvTab}}active{{/if}}" data-action="switchTab" data-tab="pv">
+        <i class="fa-solid fa-file-shield"></i>
+        <span>PV</span>
+        <span class="neq-badge">{{#if isGM}}{{sharedPvCount}}/{{totalPv}}{{else}}{{totalPv}}{{/if}}</span>
+        {{#if newPvCount}}<span class="neq-badge neq-badge-new">{{newPvCount}}</span>{{/if}}
+      </button>
+
+      <button type="button" class="neq-tab {{#if isPoiTab}}active{{/if}}" data-action="switchTab" data-tab="poi">
+        <i class="fa-solid fa-user-secret"></i>
+        <span>Personnes d'intérêt</span>
+        <span class="neq-badge">{{#if isGM}}{{sharedPoiCount}}/{{totalPoi}}{{else}}{{totalPoi}}{{/if}}</span>
+        {{#if newPoiCount}}<span class="neq-badge neq-badge-new">{{newPoiCount}}</span>{{/if}}
+      </button>
+
+      <button type="button" class="neq-tab {{#if isColleaguesTab}}active{{/if}}" data-action="switchTab" data-tab="colleagues">
+        <i class="fa-solid fa-user-shield"></i>
+        <span>Collègues</span>
+        <span class="neq-badge">{{#if isGM}}{{sharedColleaguesCount}}/{{totalColleagues}}{{else}}{{totalColleagues}}{{/if}}</span>
+        {{#if newColleaguesCount}}<span class="neq-badge neq-badge-new">{{newColleaguesCount}}</span>{{/if}}
+      </button>
+
+      <button type="button" class="neq-tab {{#if isRequestsTab}}active{{/if}}" data-action="switchTab" data-tab="requests">
+        <i class="fa-solid fa-satellite-dish"></i>
+        <span>Requêtes</span>
+        {{#if pendingRequestsCount}}<span class="neq-badge neq-badge-warn">{{pendingRequestsCount}}</span>{{/if}}
+      </button>
+
+      <button type="button" class="neq-tab {{#if isBoardTab}}active{{/if}}" data-action="switchTab" data-tab="board">
+        <i class="fa-solid fa-diagram-project"></i>
+        <span>Tableau</span>
+        <span class="neq-badge">{{boardCards.length}}</span>
+      </button>
+    </nav>
+
+    <div class="neq-topbar-actions">
+      <button type="button" class="neq-icon-btn" data-action="boardToggleMaximize" title="{{#if isMaximized}}Restaurer la taille{{else}}Agrandir la fenêtre{{/if}}">
+        <i class="fa-solid {{#if isMaximized}}fa-compress{{else}}fa-expand{{/if}}"></i>
+      </button>
+    </div>
+  </header>
+
+  {{#if isHandoutsTab}}
+  <section class="neq-split-pane">
+    <aside class="neq-sidebar">
+      <div class="neq-sidebar-controls">
+        <div class="neq-search-wrap">
+          <i class="fa-solid fa-magnifying-glass"></i>
+          <input type="text" class="neq-search-input" value="{{searchQuery}}" placeholder="Rechercher une Aide de Jeu..." />
+        </div>
+        <select class="neq-category-filter" title="Filtrer par catégorie">
+          <option value="all" {{#if (eq categoryFilter "all")}}selected{{/if}}>Toutes les catégories</option>
+          {{#each categories}}
+          <option value="{{this.id}}" {{#if (eq ../categoryFilter this.id)}}selected{{/if}}>{{this.label}}</option>
+          {{/each}}
+        </select>
+        {{#if isGM}}
+        <div class="neq-share-filters">
+          <button type="button" class="neq-chip {{#if (eq shareFilter "all")}}active{{/if}}" data-action="setShareFilter" data-filter="all">Toutes</button>
+          <button type="button" class="neq-chip {{#if (eq shareFilter "shared")}}active{{/if}}" data-action="setShareFilter" data-filter="shared">Partagées</button>
+          <button type="button" class="neq-chip {{#if (eq shareFilter "unshared")}}active{{/if}}" data-action="setShareFilter" data-filter="unshared">Masquées</button>
+        </div>
+        {{/if}}
+      </div>
+      <div class="neq-list-scroll">
+        {{#unless hasHandoutsFolder}}
+          <div class="neq-empty-state">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>Dossier <strong>« {{handoutsFolderName}} »</strong> introuvable.</p>
+          </div>
+        {{else}}
+          {{#if handoutGroups.length}}
+            {{#each handoutGroups}}
+            <div class="neq-cat-group">
+              <div class="neq-cat-header">
+                <i class="{{this.icon}}"></i>
+                <span>{{this.label}}</span>
+                <span class="neq-cat-count">{{this.count}}</span>
+              </div>
+              <ul class="neq-item-list">
+                {{#each this.items}}
+                <li class="neq-item {{#if this.isSelected}}selected{{/if}} {{#if this.shared}}is-shared{{else}}is-hidden{{/if}}"
+                    data-action="selectHandout" data-journal-id="{{this.id}}">
+                  <div class="neq-item-main">
+                    {{#if ../../isGM}}<span class="neq-status-dot {{#if this.shared}}dot-shared{{else}}dot-hidden{{/if}}"></span>{{/if}}
+                    <span class="neq-item-title">{{this.name}}</span>
+                    {{#if this.noteCount}}<span class="neq-note-count" title="{{this.noteCount}} note(s)"><i class="fa-solid fa-comment-dots"></i> {{this.noteCount}}</span>{{/if}}
+                    {{#if this.isNew}}<span class="neq-new-pill">NOUVEAU</span>{{/if}}
+                  </div>
+                  {{#if ../../isGM}}
+                  <div class="neq-item-actions">
+                    <button type="button" class="neq-mini-btn {{#if this.shared}}btn-shared{{/if}}" data-action="toggleHandoutShare" data-journal-id="{{this.id}}" title="{{#if this.shared}}Masquer{{else}}Partager{{/if}}">
+                      <i class="fa-solid {{#if this.shared}}fa-eye{{else}}fa-eye-slash{{/if}}"></i>
+                    </button>
+                    <button type="button" class="neq-mini-btn" data-action="showHandoutToAll" data-journal-id="{{this.id}}" title="Projeter aux joueurs">
+                      <i class="fa-solid fa-bullhorn"></i>
+                    </button>
+                  </div>
+                  {{/if}}
+                </li>
+                {{/each}}
+              </ul>
+            </div>
+            {{/each}}
+          {{else}}
+            <div class="neq-empty-state"><i class="fa-solid fa-folder-open"></i><p>Aucune Aide de Jeu à afficher.</p></div>
+          {{/if}}
+        {{/unless}}
+      </div>
+    </aside>
+
+    <main class="neq-reader-pane">
+      {{#if reader}}
+        <div class="neq-reader-header">
+          <div class="neq-reader-title-block">
+            <h2>{{reader.title}}</h2>
+            {{#if isGM}}
+            <div class="neq-reader-meta">
+              <span class="neq-status-pill {{#if reader.shared}}pill-shared{{else}}pill-hidden{{/if}}">
+                {{#if reader.shared}}<i class="fa-solid fa-eye"></i> Partagée{{else}}<i class="fa-solid fa-lock"></i> Confidentielle{{/if}}
+              </span>
+              <select class="neq-assign-category" data-journal-id="{{reader.id}}" title="Changer la catégorie">
+                {{#each categories}}
+                <option value="{{this.id}}" {{#if (eq ../reader.categoryId this.id)}}selected{{/if}}>{{this.label}}</option>
+                {{/each}}
+              </select>
+            </div>
+            {{/if}}
+          </div>
+          <div class="neq-reader-toolbar">
+            {{#if isGM}}
+            <button type="button" class="neq-btn {{#if reader.shared}}neq-btn-success{{else}}neq-btn-primary{{/if}}" data-action="toggleHandoutShare" data-journal-id="{{reader.id}}">
+              <i class="fa-solid {{#if reader.shared}}fa-eye-slash{{else}}fa-share-nodes{{/if}}"></i>
+              <span>{{#if reader.shared}}Masquer{{else}}Partager{{/if}}</span>
+            </button>
+            <button type="button" class="neq-btn" data-action="showHandoutToAll" data-journal-id="{{reader.id}}" title="Projeter"><i class="fa-solid fa-bullhorn"></i></button>
+            {{/if}}
+            <button type="button" class="neq-btn" data-action="pinCurrentToBoard" data-uuid="{{reader.uuid}}" data-title="{{reader.title}}" data-kind="handout">
+              <i class="fa-solid fa-thumbtack"></i><span>Épingler</span>
+            </button>
+            <button type="button" class="neq-btn" data-action="detachCurrent" data-kind="handout" data-id="{{reader.id}}" data-page-id="{{reader.pageId}}">
+              <i class="fa-solid fa-up-right-from-square"></i><span>Détacher</span>
+            </button>
+          </div>
+        </div>
+        {{#if reader.subPages.length}}
+        <div class="neq-subpages-bar">
+          {{#each reader.subPages}}
+          <button type="button" class="neq-subpage-tab {{#if this.active}}active{{/if}}" data-action="selectSubPage" data-page-id="{{this.id}}">{{this.name}}</button>
+          {{/each}}
+        </div>
+        {{/if}}
+        <div class="neq-reader-body">
+          {{#if reader.isImage}}
+            <div class="neq-reader-image-wrap">
+              <img src="{{reader.src}}" alt="{{reader.title}}" />
+              {{#if reader.caption}}<p class="neq-img-caption">{{reader.caption}}</p>{{/if}}
+            </div>
+          {{else}}
+            <div class="neq-reader-content">{{{reader.html}}}</div>
+          {{/if}}
+          <section class="neq-item-notes-box">
+            <div class="neq-notes-header"><i class="fa-solid fa-pen-nib"></i><span>Notes d'enquête des PJ ({{reader.notes.length}})</span></div>
+            <form class="neq-note-form">
+              <textarea name="noteText" rows="2" placeholder="Ajouter une note, hypothèse ou observation sur cette pièce..."></textarea>
+              <button type="button" class="neq-btn neq-btn-primary" data-action="submitItemNote" data-uuid="{{reader.uuid}}"><i class="fa-solid fa-plus"></i><span>Ajouter</span></button>
+            </form>
+            {{#if reader.notes.length}}
+            <ul class="neq-notes-list">
+              {{#each reader.notes}}
+              <li class="neq-note-entry">
+                <div class="neq-note-meta">
+                  <strong>{{this.authorName}}</strong><span>{{this.createdAt}}</span>
+                  {{#if this.canDelete}}<button type="button" class="neq-note-del" data-action="deleteItemNote" data-uuid="{{../reader.uuid}}" data-note-id="{{this.id}}" title="Supprimer"><i class="fa-solid fa-trash"></i></button>{{/if}}
+                </div>
+                <p class="neq-note-text">{{this.text}}</p>
+              </li>
+              {{/each}}
+            </ul>
+            {{/if}}
+          </section>
+        </div>
+      {{else}}
+        <div class="neq-reader-placeholder"><i class="fa-solid fa-file-magnifying-glass"></i><h3>Sélectionnez une Aide de Jeu</h3><p>Cliquez sur une pièce à gauche pour la consulter et y ajouter des notes d'enquête.</p></div>
+      {{/if}}
+    </main>
+  </section>
+  {{/if}}
+
+  {{#if isPvTab}}
+  <section class="neq-split-pane">
+    <aside class="neq-sidebar">
+      <div class="neq-sidebar-controls">
+        <div class="neq-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="neq-search-input" value="{{searchQuery}}" placeholder="Filtrer les PV..." /></div>
+        {{#if isGM}}
+        <div class="neq-share-filters">
+          <button type="button" class="neq-chip {{#if (eq shareFilter "all")}}active{{/if}}" data-action="setShareFilter" data-filter="all">Tous</button>
+          <button type="button" class="neq-chip {{#if (eq shareFilter "shared")}}active{{/if}}" data-action="setShareFilter" data-filter="shared">Partagés</button>
+          <button type="button" class="neq-chip {{#if (eq shareFilter "unshared")}}active{{/if}}" data-action="setShareFilter" data-filter="unshared">Masqués</button>
+        </div>
+        {{/if}}
+      </div>
+      <div class="neq-list-scroll">
+        {{#unless hasPvJournal}}
+          <div class="neq-empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>Journal <strong>« {{pvJournalName}} »</strong> introuvable.</p></div>
+        {{else}}
+          <div class="neq-cat-group">
+            <div class="neq-cat-header"><i class="fa-solid fa-book-bookmark"></i><span>{{pvJournalName}}</span><span class="neq-cat-count">{{pvPages.length}}</span></div>
+            {{#if pvPages.length}}
+            <ul class="neq-item-list">
+              {{#each pvPages}}
+              <li class="neq-item {{#if this.isSelected}}selected{{/if}} {{#if this.shared}}is-shared{{else}}is-hidden{{/if}}" data-action="selectPv" data-page-id="{{this.id}}">
+                <div class="neq-item-main">
+                  {{#if ../isGM}}<span class="neq-status-dot {{#if this.shared}}dot-shared{{else}}dot-hidden{{/if}}"></span>{{/if}}
+                  <span class="neq-item-title">{{this.name}}</span>
+                  {{#if this.noteCount}}<span class="neq-note-count" title="{{this.noteCount}} note(s)"><i class="fa-solid fa-comment-dots"></i> {{this.noteCount}}</span>{{/if}}
+                  {{#if this.isNew}}<span class="neq-new-pill">NOUVEAU</span>{{/if}}
+                </div>
+                {{#if ../isGM}}
+                <div class="neq-item-actions">
+                  <button type="button" class="neq-mini-btn {{#if this.shared}}btn-shared{{/if}}" data-action="togglePvShare" data-page-id="{{this.id}}" title="{{#if this.shared}}Masquer{{else}}Partager{{/if}}">
+                    <i class="fa-solid {{#if this.shared}}fa-eye{{else}}fa-eye-slash{{/if}}"></i>
+                  </button>
+                  <button type="button" class="neq-mini-btn" data-action="showPvToAll" data-page-id="{{this.id}}" title="Projeter"><i class="fa-solid fa-bullhorn"></i></button>
+                </div>
+                {{/if}}
+              </li>
+              {{/each}}
+            </ul>
+            {{else}}
+            <div class="neq-empty-state"><i class="fa-solid fa-file-shield"></i><p>Aucun PV d'enquête disponible.</p></div>
+            {{/if}}
+          </div>
+        {{/unless}}
+      </div>
+    </aside>
+
+    <main class="neq-reader-pane">
+      {{#if reader}}
+        <div class="neq-reader-header">
+          <div class="neq-reader-title-block">
+            <h2>{{reader.title}}</h2>
+            {{#if isGM}}
+            <div class="neq-reader-meta"><span class="neq-status-pill {{#if reader.shared}}pill-shared{{else}}pill-hidden{{/if}}">{{#if reader.shared}}<i class="fa-solid fa-eye"></i> Partagé{{else}}<i class="fa-solid fa-lock"></i> Confidentiel{{/if}}</span></div>
+            {{/if}}
+          </div>
+          <div class="neq-reader-toolbar">
+            {{#if isGM}}
+            <button type="button" class="neq-btn {{#if reader.shared}}neq-btn-success{{else}}neq-btn-primary{{/if}}" data-action="togglePvShare" data-page-id="{{reader.id}}">
+              <i class="fa-solid {{#if reader.shared}}fa-eye-slash{{else}}fa-share-nodes{{/if}}"></i><span>{{#if reader.shared}}Masquer{{else}}Partager{{/if}}</span>
+            </button>
+            <button type="button" class="neq-btn" data-action="showPvToAll" data-page-id="{{reader.id}}" title="Projeter"><i class="fa-solid fa-bullhorn"></i></button>
+            {{/if}}
+            <button type="button" class="neq-btn" data-action="pinCurrentToBoard" data-uuid="{{reader.uuid}}" data-title="{{reader.title}}" data-kind="pv"><i class="fa-solid fa-thumbtack"></i><span>Épingler</span></button>
+            <button type="button" class="neq-btn" data-action="detachCurrent" data-kind="pv" data-id="{{reader.journalId}}" data-page-id="{{reader.pageId}}"><i class="fa-solid fa-up-right-from-square"></i><span>Détacher</span></button>
+          </div>
+        </div>
+        <div class="neq-reader-body neq-pv-reader-body">
+          {{#if reader.isImage}}
+            <div class="neq-reader-image-wrap"><img src="{{reader.src}}" alt="{{reader.title}}" /></div>
+          {{else}}
+            <div class="neq-reader-content">{{{reader.html}}}</div>
+          {{/if}}
+          <section class="neq-item-notes-box">
+            <div class="neq-notes-header"><i class="fa-solid fa-pen-nib"></i><span>Notes d'enquête des PJ ({{reader.notes.length}})</span></div>
+            <form class="neq-note-form">
+              <textarea name="noteText" rows="2" placeholder="Ajouter une note ou observation sur ce PV..."></textarea>
+              <button type="button" class="neq-btn neq-btn-primary" data-action="submitItemNote" data-uuid="{{reader.uuid}}"><i class="fa-solid fa-plus"></i><span>Ajouter</span></button>
+            </form>
+            {{#if reader.notes.length}}
+            <ul class="neq-notes-list">
+              {{#each reader.notes}}
+              <li class="neq-note-entry">
+                <div class="neq-note-meta">
+                  <strong>{{this.authorName}}</strong><span>{{this.createdAt}}</span>
+                  {{#if this.canDelete}}<button type="button" class="neq-note-del" data-action="deleteItemNote" data-uuid="{{../reader.uuid}}" data-note-id="{{this.id}}" title="Supprimer"><i class="fa-solid fa-trash"></i></button>{{/if}}
+                </div>
+                <p class="neq-note-text">{{this.text}}</p>
+              </li>
+              {{/each}}
+            </ul>
+            {{/if}}
+          </section>
+        </div>
+      {{else}}
+        <div class="neq-reader-placeholder"><i class="fa-solid fa-file-shield"></i><h3>Dossier {{pvJournalName}}</h3><p>Sélectionnez un Procès-Verbal à gauche pour le consulter.</p></div>
+      {{/if}}
+    </main>
+  </section>
+  {{/if}}
+
+  {{#if isPoiTab}}
+  <section class="neq-split-pane">
+    <aside class="neq-sidebar">
+      <div class="neq-sidebar-controls">
+        <div class="neq-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="neq-search-input" value="{{searchQuery}}" placeholder="Rechercher une personne d'intérêt..." /></div>
+        {{#if isGM}}
+        <div class="neq-share-filters">
+          <button type="button" class="neq-chip {{#if (eq shareFilter "all")}}active{{/if}}" data-action="setShareFilter" data-filter="all">Toutes</button>
+          <button type="button" class="neq-chip {{#if (eq shareFilter "shared")}}active{{/if}}" data-action="setShareFilter" data-filter="shared">Partagées</button>
+          <button type="button" class="neq-chip {{#if (eq shareFilter "unshared")}}active{{/if}}" data-action="setShareFilter" data-filter="unshared">Masquées</button>
+        </div>
+        {{/if}}
+      </div>
+      <div class="neq-list-scroll">
+        {{#unless hasPoiFolder}}
+          <div class="neq-empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>Dossier <strong>« {{poiFolderName}} »</strong> introuvable.</p><p class="neq-hint">Paramètre par défaut : PNJ/Tuerie de Villegouge.</p></div>
+        {{else}}
+          <div class="neq-cat-group">
+            <div class="neq-cat-header"><i class="fa-solid fa-user-secret"></i><span>{{poiFolderName}}</span><span class="neq-cat-count">{{poiItems.length}}</span></div>
+            {{#if poiItems.length}}
+            <ul class="neq-item-list">
+              {{#each poiItems}}
+              <li class="neq-item {{#if this.isSelected}}selected{{/if}} {{#if this.shared}}is-shared{{else}}is-hidden{{/if}}" data-action="selectPoi" data-journal-id="{{this.id}}">
+                <div class="neq-item-main">
+                  {{#if ../isGM}}<span class="neq-status-dot {{#if this.shared}}dot-shared{{else}}dot-hidden{{/if}}"></span>{{/if}}
+                  {{#if this.thumb}}<img class="neq-item-avatar" src="{{this.thumb}}" alt="" />{{/if}}
+                  <span class="neq-item-title">{{this.name}}</span>
+                  {{#if this.noteCount}}<span class="neq-note-count" title="{{this.noteCount}} note(s)"><i class="fa-solid fa-comment-dots"></i> {{this.noteCount}}</span>{{/if}}
+                  {{#if this.isNew}}<span class="neq-new-pill">NOUVEAU</span>{{/if}}
+                </div>
+                {{#if ../isGM}}
+                <div class="neq-item-actions">
+                  <button type="button" class="neq-mini-btn {{#if this.shared}}btn-shared{{/if}}" data-action="toggleJournalShare" data-journal-id="{{this.id}}" data-kind-label="Personne d'intérêt" title="{{#if this.shared}}Masquer{{else}}Partager{{/if}}">
+                    <i class="fa-solid {{#if this.shared}}fa-eye{{else}}fa-eye-slash{{/if}}"></i>
+                  </button>
+                  <button type="button" class="neq-mini-btn" data-action="showHandoutToAll" data-journal-id="{{this.id}}" title="Projeter"><i class="fa-solid fa-bullhorn"></i></button>
+                </div>
+                {{/if}}
+              </li>
+              {{/each}}
+            </ul>
+            {{else}}
+            <div class="neq-empty-state"><i class="fa-solid fa-user-secret"></i><p>Aucune personne d'intérêt à afficher.</p></div>
+            {{/if}}
+          </div>
+        {{/unless}}
+      </div>
+    </aside>
+
+    <main class="neq-reader-pane">
+      {{#if reader}}
+        <div class="neq-reader-header">
+          <div class="neq-reader-title-block">
+            <h2>{{reader.title}}</h2>
+            {{#if isGM}}
+            <div class="neq-reader-meta"><span class="neq-status-pill {{#if reader.shared}}pill-shared{{else}}pill-hidden{{/if}}">{{#if reader.shared}}<i class="fa-solid fa-eye"></i> Partagée{{else}}<i class="fa-solid fa-lock"></i> Confidentielle{{/if}}</span></div>
+            {{/if}}
+          </div>
+          <div class="neq-reader-toolbar">
+            {{#if isGM}}
+            <button type="button" class="neq-btn {{#if reader.shared}}neq-btn-success{{else}}neq-btn-primary{{/if}}" data-action="toggleJournalShare" data-journal-id="{{reader.id}}" data-kind-label="Personne d'intérêt">
+              <i class="fa-solid {{#if reader.shared}}fa-eye-slash{{else}}fa-share-nodes{{/if}}"></i><span>{{#if reader.shared}}Masquer{{else}}Partager{{/if}}</span>
+            </button>
+            <button type="button" class="neq-btn" data-action="showHandoutToAll" data-journal-id="{{reader.id}}" title="Projeter"><i class="fa-solid fa-bullhorn"></i></button>
+            {{/if}}
+            <button type="button" class="neq-btn" data-action="pinCurrentToBoard" data-uuid="{{reader.uuid}}" data-title="{{reader.title}}" data-kind="poi"><i class="fa-solid fa-thumbtack"></i><span>Épingler</span></button>
+            <button type="button" class="neq-btn" data-action="detachCurrent" data-kind="poi" data-id="{{reader.id}}" data-page-id="{{reader.pageId}}"><i class="fa-solid fa-up-right-from-square"></i><span>Détacher</span></button>
+          </div>
+        </div>
+        {{#if reader.subPages.length}}
+        <div class="neq-subpages-bar">
+          {{#each reader.subPages}}
+          <button type="button" class="neq-subpage-tab {{#if this.active}}active{{/if}}" data-action="selectSubPage" data-page-id="{{this.id}}">{{this.name}}</button>
+          {{/each}}
+        </div>
+        {{/if}}
+        <div class="neq-reader-body">
+          {{#if reader.isImage}}
+            <div class="neq-reader-image-wrap"><img src="{{reader.src}}" alt="{{reader.title}}" />{{#if reader.caption}}<p class="neq-img-caption">{{reader.caption}}</p>{{/if}}</div>
+          {{else}}
+            <div class="neq-reader-content">{{{reader.html}}}</div>
+          {{/if}}
+          <section class="neq-item-notes-box">
+            <div class="neq-notes-header"><i class="fa-solid fa-pen-nib"></i><span>Notes d'enquête des PJ ({{reader.notes.length}})</span></div>
+            <form class="neq-note-form">
+              <textarea name="noteText" rows="2" placeholder="Ajouter une note, suspicion ou alibi sur cette personne..."></textarea>
+              <button type="button" class="neq-btn neq-btn-primary" data-action="submitItemNote" data-uuid="{{reader.uuid}}"><i class="fa-solid fa-plus"></i><span>Ajouter</span></button>
+            </form>
+            {{#if reader.notes.length}}
+            <ul class="neq-notes-list">
+              {{#each reader.notes}}
+              <li class="neq-note-entry">
+                <div class="neq-note-meta">
+                  <strong>{{this.authorName}}</strong><span>{{this.createdAt}}</span>
+                  {{#if this.canDelete}}<button type="button" class="neq-note-del" data-action="deleteItemNote" data-uuid="{{../reader.uuid}}" data-note-id="{{this.id}}" title="Supprimer"><i class="fa-solid fa-trash"></i></button>{{/if}}
+                </div>
+                <p class="neq-note-text">{{this.text}}</p>
+              </li>
+              {{/each}}
+            </ul>
+            {{/if}}
+          </section>
+        </div>
+      {{else}}
+        <div class="neq-reader-placeholder"><i class="fa-solid fa-user-secret"></i><h3>Fichier des Personnes d'intérêt</h3><p>Sélectionnez une fiche à gauche pour la consulter et y consigner vos notes.</p></div>
+      {{/if}}
+    </main>
+  </section>
+  {{/if}}
+
+  {{#if isColleaguesTab}}
+  <section class="neq-split-pane">
+    <aside class="neq-sidebar">
+      <div class="neq-sidebar-controls">
+        <div class="neq-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="neq-search-input" value="{{searchQuery}}" placeholder="Rechercher un collègue..." /></div>
+        {{#if isGM}}
+        <div class="neq-share-filters">
+          <button type="button" class="neq-chip {{#if (eq shareFilter "all")}}active{{/if}}" data-action="setShareFilter" data-filter="all">Tous</button>
+          <button type="button" class="neq-chip {{#if (eq shareFilter "shared")}}active{{/if}}" data-action="setShareFilter" data-filter="shared">Partagés</button>
+          <button type="button" class="neq-chip {{#if (eq shareFilter "unshared")}}active{{/if}}" data-action="setShareFilter" data-filter="unshared">Masqués</button>
+        </div>
+        {{/if}}
+      </div>
+      <div class="neq-list-scroll">
+        {{#unless hasColleaguesFolder}}
+          <div class="neq-empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>Dossier <strong>« {{colleaguesFolderName}} »</strong> introuvable.</p><p class="neq-hint">Paramètre par défaut : PNJ/Loi.</p></div>
+        {{else}}
+          <div class="neq-cat-group">
+            <div class="neq-cat-header"><i class="fa-solid fa-user-shield"></i><span>{{colleaguesFolderName}}</span><span class="neq-cat-count">{{colleagueItems.length}}</span></div>
+            {{#if colleagueItems.length}}
+            <ul class="neq-item-list">
+              {{#each colleagueItems}}
+              <li class="neq-item {{#if this.isSelected}}selected{{/if}} {{#if this.shared}}is-shared{{else}}is-hidden{{/if}}" data-action="selectColleague" data-journal-id="{{this.id}}">
+                <div class="neq-item-main">
+                  {{#if ../isGM}}<span class="neq-status-dot {{#if this.shared}}dot-shared{{else}}dot-hidden{{/if}}"></span>{{/if}}
+                  {{#if this.thumb}}<img class="neq-item-avatar" src="{{this.thumb}}" alt="" />{{/if}}
+                  <span class="neq-item-title">{{this.name}}</span>
+                  {{#if this.noteCount}}<span class="neq-note-count" title="{{this.noteCount}} note(s)"><i class="fa-solid fa-comment-dots"></i> {{this.noteCount}}</span>{{/if}}
+                  {{#if this.isNew}}<span class="neq-new-pill">NOUVEAU</span>{{/if}}
+                </div>
+                {{#if ../isGM}}
+                <div class="neq-item-actions">
+                  <button type="button" class="neq-mini-btn {{#if this.shared}}btn-shared{{/if}}" data-action="toggleJournalShare" data-journal-id="{{this.id}}" data-kind-label="Collègue" title="{{#if this.shared}}Masquer{{else}}Partager{{/if}}">
+                    <i class="fa-solid {{#if this.shared}}fa-eye{{else}}fa-eye-slash{{/if}}"></i>
+                  </button>
+                  <button type="button" class="neq-mini-btn" data-action="showHandoutToAll" data-journal-id="{{this.id}}" title="Projeter"><i class="fa-solid fa-bullhorn"></i></button>
+                </div>
+                {{/if}}
+              </li>
+              {{/each}}
+            </ul>
+            {{else}}
+            <div class="neq-empty-state"><i class="fa-solid fa-user-shield"></i><p>Aucun collègue à afficher.</p></div>
+            {{/if}}
+          </div>
+        {{/unless}}
+      </div>
+    </aside>
+
+    <main class="neq-reader-pane">
+      {{#if reader}}
+        <div class="neq-reader-header">
+          <div class="neq-reader-title-block">
+            <h2>{{reader.title}}</h2>
+            {{#if isGM}}
+            <div class="neq-reader-meta"><span class="neq-status-pill {{#if reader.shared}}pill-shared{{else}}pill-hidden{{/if}}">{{#if reader.shared}}<i class="fa-solid fa-eye"></i> Partagée{{else}}<i class="fa-solid fa-lock"></i> Confidentielle{{/if}}</span></div>
+            {{/if}}
+          </div>
+          <div class="neq-reader-toolbar">
+            {{#if isGM}}
+            <button type="button" class="neq-btn {{#if reader.shared}}neq-btn-success{{else}}neq-btn-primary{{/if}}" data-action="toggleJournalShare" data-journal-id="{{reader.id}}" data-kind-label="Collègue">
+              <i class="fa-solid {{#if reader.shared}}fa-eye-slash{{else}}fa-share-nodes{{/if}}"></i><span>{{#if reader.shared}}Masquer{{else}}Partager{{/if}}</span>
+            </button>
+            <button type="button" class="neq-btn" data-action="showHandoutToAll" data-journal-id="{{reader.id}}" title="Projeter"><i class="fa-solid fa-bullhorn"></i></button>
+            {{/if}}
+            <button type="button" class="neq-btn" data-action="pinCurrentToBoard" data-uuid="{{reader.uuid}}" data-title="{{reader.title}}" data-kind="colleague"><i class="fa-solid fa-thumbtack"></i><span>Épingler</span></button>
+            <button type="button" class="neq-btn" data-action="detachCurrent" data-kind="colleague" data-id="{{reader.id}}" data-page-id="{{reader.pageId}}"><i class="fa-solid fa-up-right-from-square"></i><span>Détacher</span></button>
+          </div>
+        </div>
+        {{#if reader.subPages.length}}
+        <div class="neq-subpages-bar">
+          {{#each reader.subPages}}
+          <button type="button" class="neq-subpage-tab {{#if this.active}}active{{/if}}" data-action="selectSubPage" data-page-id="{{this.id}}">{{this.name}}</button>
+          {{/each}}
+        </div>
+        {{/if}}
+        <div class="neq-reader-body">
+          {{#if reader.isImage}}
+            <div class="neq-reader-image-wrap"><img src="{{reader.src}}" alt="{{reader.title}}" />{{#if reader.caption}}<p class="neq-img-caption">{{reader.caption}}</p>{{/if}}</div>
+          {{else}}
+            <div class="neq-reader-content">{{{reader.html}}}</div>
+          {{/if}}
+          <section class="neq-item-notes-box">
+            <div class="neq-notes-header"><i class="fa-solid fa-pen-nib"></i><span>Notes d'enquête des PJ ({{reader.notes.length}})</span></div>
+            <form class="neq-note-form">
+              <textarea name="noteText" rows="2" placeholder="Ajouter une note ou contact utile sur ce collègue..."></textarea>
+              <button type="button" class="neq-btn neq-btn-primary" data-action="submitItemNote" data-uuid="{{reader.uuid}}"><i class="fa-solid fa-plus"></i><span>Ajouter</span></button>
+            </form>
+            {{#if reader.notes.length}}
+            <ul class="neq-notes-list">
+              {{#each reader.notes}}
+              <li class="neq-note-entry">
+                <div class="neq-note-meta">
+                  <strong>{{this.authorName}}</strong><span>{{this.createdAt}}</span>
+                  {{#if this.canDelete}}<button type="button" class="neq-note-del" data-action="deleteItemNote" data-uuid="{{../reader.uuid}}" data-note-id="{{this.id}}" title="Supprimer"><i class="fa-solid fa-trash"></i></button>{{/if}}
+                </div>
+                <p class="neq-note-text">{{this.text}}</p>
+              </li>
+              {{/each}}
+            </ul>
+            {{/if}}
+          </section>
+        </div>
+      {{else}}
+        <div class="neq-reader-placeholder"><i class="fa-solid fa-user-shield"></i><h3>Annuaire des Collègues (Loi)</h3><p>Sélectionnez une fiche à gauche pour la consulter et y ajouter des notes.</p></div>
+      {{/if}}
+    </main>
+  </section>
+  {{/if}}
+
+  {{#if isRequestsTab}}
+  <section class="neq-requests-pane">
+    <aside class="neq-req-form-col">
+      <div class="neq-panel-card">
+        <h3><i class="fa-solid fa-paper-plane"></i> Enregistrer une requête au Fichier</h3>
+        <p class="neq-hint">Soumettez une demande d'immatriculation, réquisition bancaire, téléphonique ou analyse laboratoire.</p>
+        <form class="neq-req-form">
+          <div class="neq-field">
+            <label>Type de réquisition / fichier</label>
+            <select name="reqType">
+              {{#each requestTypes}}<option value="{{this.id}}">{{this.label}}</option>{{/each}}
+            </select>
+          </div>
+          <div class="neq-field">
+            <label>Cible / Objet de la recherche *</label>
+            <input type="text" name="reqTarget" placeholder="Ex : Plaque AB-123-CD, 06 12 34..., M. Lombardi" required />
+          </div>
+          <div class="neq-field">
+            <label>Motif / Précisions</label>
+            <textarea name="reqDetails" rows="4" placeholder="Période souhaitée, contexte de l'enquête, éléments complémentaires..."></textarea>
+          </div>
+          <button type="button" class="neq-btn neq-btn-primary neq-btn-full" data-action="submitRequest">
+            <i class="fa-solid fa-terminal"></i><span>Transmettre la requête</span>
+          </button>
+        </form>
+      </div>
+    </aside>
+
+    <main class="neq-requests-scroll">
+      <div class="neq-req-list-header"><h3><i class="fa-solid fa-list-check"></i> Journal des Requêtes ({{requests.length}})</h3></div>
+      {{#if requests.length}}
+      <div class="neq-req-cards">
+        {{#each requests}}
+        <article class="neq-req-card {{this.statusCss}}">
+          <div class="neq-req-card-head">
+            <div class="neq-req-title">
+              <span class="neq-req-code">{{this.refCode}}</span>
+              <span class="neq-req-type"><i class="{{this.typeIcon}}"></i> {{this.typeLabel}}</span>
+            </div>
+            <div class="neq-req-head-right">
+              <span class="neq-req-status {{this.statusCss}}"><i class="{{this.statusIcon}}"></i> {{this.statusLabel}}</span>
+              {{#if ../isGM}}
+              <button type="button" class="neq-mini-btn" data-action="editRequest" data-request-id="{{this.id}}" title="Traiter"><i class="fa-solid fa-pen-to-square"></i></button>
+              <button type="button" class="neq-mini-btn neq-btn-danger" data-action="deleteRequest" data-request-id="{{this.id}}" title="Supprimer"><i class="fa-solid fa-trash"></i></button>
+              {{/if}}
+            </div>
+          </div>
+          <div class="neq-req-card-body">
+            <div class="neq-req-target"><strong>Cible :</strong> {{this.target}}</div>
+            {{#if this.details}}<p class="neq-req-details">{{this.details}}</p>{{/if}}
+            <div class="neq-req-meta">
+              <span><i class="fa-solid fa-user"></i> {{this.authorName}}</span>
+              <span><i class="fa-solid fa-clock"></i> {{this.createdAt}}</span>
+            </div>
+            {{#if this.gmResponse}}
+            <div class="neq-req-response">
+              <div class="neq-req-response-label"><i class="fa-solid fa-reply"></i> Retour du Fichier</div>
+              <p>{{this.gmResponse}}</p>
+            </div>
+            {{/if}}
+            {{#if this.linkedUuid}}
+            <div class="neq-req-attachment">
+              <button type="button" class="neq-btn neq-btn-sm neq-btn-primary" data-action="openLinkedDoc" data-uuid="{{this.linkedUuid}}">
+                <i class="fa-solid fa-paperclip"></i><span>Consulter la pièce jointe : {{this.linkedLabel}}</span>
+              </button>
+            </div>
+            {{/if}}
+          </div>
+        </article>
+        {{/each}}
+      </div>
+      {{else}}
+      <div class="neq-empty-state"><i class="fa-solid fa-inbox"></i><p>Aucune requête enregistrée pour l'instant.</p></div>
+      {{/if}}
+    </main>
+  </section>
+  {{/if}}
+
+  {{#if isBoardTab}}
+  <section class="neq-board-pane">
+    <div class="neq-board-toolbar">
+      <div class="neq-board-group">
+        <button type="button" class="neq-btn neq-btn-primary" data-action="boardAddNote"><i class="fa-solid fa-note-sticky"></i><span>+ Note</span></button>
+        <button type="button" class="neq-btn" data-action="boardAddHandout"><i class="fa-solid fa-file-lines"></i><span>+ Pièce / Fiche</span></button>
+        <button type="button" class="neq-btn" data-action="boardAddNpc"><i class="fa-solid fa-user-secret"></i><span>+ PNJ / Photo</span></button>
+      </div>
+      <div class="neq-board-group neq-link-controls">
+        <button type="button" class="neq-btn {{#if linkMode}}neq-btn-active{{/if}}" data-action="boardToggleLinkMode">
+          <i class="fa-solid fa-link"></i><span>{{#if linkMode}}Mode Lien ACTIF (cliquez 2 cartes){{else}}Relier{{/if}}</span>
+        </button>
+        <div class="neq-color-swatches" title="Couleur du fil">
+          {{#each linkColors}}
+          <button type="button" class="neq-swatch {{#if this.active}}active{{/if}}" style="background-color: {{this.hex}};" data-action="boardSelectLinkColor" data-color="{{this.id}}" title="{{this.label}}"></button>
+          {{/each}}
+        </div>
+      </div>
+      <div class="neq-board-group neq-zoom-controls">
+        <button type="button" class="neq-mini-btn" data-action="boardZoomOut" title="Dézoomer"><i class="fa-solid fa-minus"></i></button>
+        <span class="neq-zoom-pct">{{boardZoomPct}}%</span>
+        <button type="button" class="neq-mini-btn" data-action="boardZoomIn" title="Zoomer"><i class="fa-solid fa-plus"></i></button>
+        <button type="button" class="neq-mini-btn" data-action="boardResetView" title="Recentrer"><i class="fa-solid fa-crosshairs"></i></button>
+      </div>
+    </div>
+
+    <div class="neq-board-viewport {{#if linkMode}}is-link-mode{{/if}}">
+      <div class="neq-board-hint">
+        <i class="fa-solid fa-circle-info"></i>
+        Double-cliquez sur un fil pour ajouter un angle • Glissez une punaise d'angle pour courber le fil • Clic droit sur une punaise pour la retirer
+      </div>
+
+      <div class="neq-board-canvas" style="transform: {{boardTransform}};">
+        <svg class="neq-board-svg" width="4000" height="4000">
+          {{#each boardLinks}}
+          <polyline class="neq-board-link"
+                    data-link-id="{{this.id}}"
+                    data-from-id="{{this.fromId}}"
+                    data-to-id="{{this.toId}}"
+                    points="{{this.pointsAttr}}"
+                    fill="none"
+                    stroke="{{this.hex}}"
+                    stroke-width="3"
+                    stroke-linecap="round"
+                    stroke-linejoin="round" />
+          {{/each}}
+        </svg>
+
+        {{#each boardLinks}}
+          {{#each this.bendPoints}}
+          <div class="neq-bend-handle"
+               data-link-id="{{this.linkId}}"
+               data-point-index="{{this.index}}"
+               style="left: {{this.x}}px; top: {{this.y}}px; border-color: {{this.hex}};"
+               title="Glisser pour déplacer l'angle • Clic droit pour supprimer"></div>
+          {{/each}}
+        {{/each}}
+
+        {{#each boardLinks}}
+        <button type="button" class="neq-link-label"
+                data-link-id="{{this.id}}"
+                data-action="boardEditLink"
+                style="left: {{this.mx}}px; top: {{this.my}}px; border-color: {{this.hex}};"
+                title="Cliquer pour modifier, ajouter un angle ou supprimer ce lien">
+          {{#if this.label}}{{this.label}}{{else}}<i class="fa-solid fa-link" style="color: {{this.hex}};"></i>{{/if}}
+        </button>
+        {{/each}}
+
+        {{#each boardCards}}
+        <div class="neq-board-card neq-card-{{this.type}} {{#if this.isLinkSource}}is-link-source{{/if}}"
+             data-card-id="{{this.id}}"
+             style="left: {{this.x}}px; top: {{this.y}}px; {{#if this.isNote}}background-color: {{this.bgHex}}; border-color: {{this.borderHex}}; color: {{this.textHex}};{{/if}}">
+          <div class="neq-pin"></div>
+          <div class="neq-card-header">
+            <span class="neq-card-badge">
+              {{#if this.isNpc}}<i class="fa-solid fa-user"></i> PNJ{{/if}}
+              {{#if this.isHandout}}<i class="fa-solid fa-file-lines"></i> PIÈCE{{/if}}
+              {{#if this.isNote}}<i class="fa-solid fa-note-sticky"></i> NOTE{{/if}}
+            </span>
+            <div class="neq-card-actions">
+              <button type="button" class="neq-card-btn" data-action="boardStartLinkFromCard" data-card-id="{{this.id}}" title="Tirer un fil"><i class="fa-solid fa-link"></i></button>
+              <button type="button" class="neq-card-btn" data-action="boardEditCard" data-card-id="{{this.id}}" title="Modifier"><i class="fa-solid fa-pen"></i></button>
+              <button type="button" class="neq-card-btn neq-card-btn-del" data-action="boardDeleteCard" data-card-id="{{this.id}}" title="Retirer"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+          </div>
+          {{#if this.img}}<div class="neq-card-photo"><img src="{{this.img}}" alt="{{this.title}}" draggable="false" /></div>{{/if}}
+          <div class="neq-card-title">{{this.title}}</div>
+          {{#if this.body}}<div class="neq-card-body">{{this.body}}</div>{{/if}}
+          <div class="neq-card-footer">
+            <span class="neq-card-author">{{this.authorName}}</span>
+            {{#if this.uuid}}<button type="button" class="neq-card-open-btn" data-action="boardOpenCardDoc" data-uuid="{{this.uuid}}"><i class="fa-solid fa-folder-open"></i> Ouvrir</button>{{/if}}
+          </div>
+        </div>
+        {{/each}}
+      </div>
+    </div>
+  </section>
+  {{/if}}
+</div>

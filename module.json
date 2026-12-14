@@ -1,0 +1,39 @@
+{
+  "id": "nephilim-encages-qol",
+  "title": "Les Encagés — Le Fichier & Tableau d'Enquête (QoL)",
+  "description": "Terminal central d'enquête pour la campagne Les Encagés (Nephilim 2E x Cthulhu Hack) : gestion et partage des Aides de Jeu, PV d'enquête (Dossier SRA-2013/05-VG), système de requêtes/réquisitions PJ-MJ et Tableau d'Enquête partagé interactif.",
+  "version": "1.0.0",
+  "compatibility": {
+    "minimum": "13",
+    "verified": "14"
+  },
+  "authors": [
+    {
+      "name": "Gilles (Nephilim 2E x Les Encagés)"
+    }
+  ],
+  "esmodules": [
+    "scripts/nephilim-encages-qol.mjs"
+  ],
+  "styles": [
+    "styles/nephilim-encages-qol.css"
+  ],
+  "socket": true,
+  "relationships": {
+    "recommends": [
+      {
+        "id": "nephilim2e",
+        "type": "system",
+        "compatibility": {}
+      },
+      {
+        "id": "cthack-encages",
+        "type": "module",
+        "compatibility": {}
+      }
+    ]
+  },
+  "url": "https://github.com/tigloux/nephilim-encages-qol",
+  "manifest": "https://github.com/tigloux/nephilim-encages-qol/releases/latest/download/module.json",
+  "download": "https://github.com/tigloux/nephilim-encages-qol/releases/latest/download/nephilim-encages-qol.zip"
+}

@@ -1,0 +1,33 @@
+# =========================================================
+# .gitignore — Système Foundry VTT (nephilim2e)
+# =========================================================
+
+# Fichiers système & éditeurs
+.DS_Store
+Thumbs.db
+desktop.ini
+*.swp
+*.swo
+*~
+.vscode/
+.idea/
+
+# Verrous et journaux temporaires LevelDB (Foundry V14 packs/)
+# Permet de versionner les compendiums compilés sans jamais commiter les verrous LOCK
+packs/**/LOCK
+packs/**/LOG
+packs/**/LOG.old
+packs/**/CURRENT
+packs/**/MANIFEST-*
+
+# Archives de release et builds locaux
+*.zip
+*.tar.gz
+dist/
+release/
+
+# Dépendances & outils locaux éventuels
+node_modules/
+npm-debug.log*
+yarn-error.log*
+.env
