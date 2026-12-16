@@ -13,6 +13,70 @@ const OWNERSHIP = () => CONST.DOCUMENT_OWNERSHIP_LEVELS;
  */
 export class EncagesDataManager {
   /* -------------------------------------------- */
+  /*  Listes pour la fenêtre de configuration     */
+  /* -------------------------------------------- */
+
+  static getFolderFullPath(folder) {
+    if (!folder) return "";
+    const parts = [];
+    let cur = folder;
+    while (cur) {
+      parts.unshift(cur.name);
+      cur = cur.folder;
+    }
+    return parts.join(" / ");
+  }
+
+  static getJournalFolderOptions() {
+    return game.folders
+      .filter(f => f.type === "JournalEntry")
+      .map(f => ({ id: f.id, path: this.getFolderFullPath(f) }))
+      .sort((a, b) => a.path.localeCompare(b.path, "fr", { numeric: true, sensitivity: "base" }));
+  }
+
+  static getJournalOptions() {
+    return game.journal
+      .map(j => {
+        const prefix = j.folder ? `${this.getFolderFullPath(j.folder)} / ` : "";
+        return { id: j.id, label: `${prefix}${j.name}` };
+      })
+      .sort((a, b) => a.label.localeCompare(b.label, "fr", { numeric: true, sensitivity: "base" }));
+  }
+
+  static getEffectiveFolderId(idSettingKey, _pathSettingKey, _fallbackKeyword = null) {
+    const savedId = game.settings.get(MODULE_ID, idSettingKey);
+    if (savedId === "__disabled__") return "__disabled__";
+    if (savedId && game.folders.get(savedId)) return savedId;
+    return "";
+  }
+
+  static getEffectivePvJournalId() {
+    const savedId = game.settings.get(MODULE_ID, "pvJournalId");
+    if (savedId === "__disabled__") return "__disabled__";
+    if (savedId && game.journal.get(savedId)) return savedId;
+    return "";
+  }
+
+  static isTabEnabled(tabId) {
+    if (tabId === "handouts") return game.settings.get(MODULE_ID, "handoutsFolderId") !== "__disabled__";
+    if (tabId === "pv") return game.settings.get(MODULE_ID, "pvJournalId") !== "__disabled__";
+    if (tabId === "poi") return game.settings.get(MODULE_ID, "poiFolderId") !== "__disabled__";
+    if (tabId === "colleagues") return game.settings.get(MODULE_ID, "colleaguesFolderId") !== "__disabled__";
+    return true;
+  }
+
+  static resolveConfiguredFolder(idSettingKey, pathSettingKey, defaultPath, fallbackKeyword = null) {
+    const savedId = game.settings.get(MODULE_ID, idSettingKey);
+    if (savedId === "__disabled__") return { disabled: true, folder: null };
+    if (savedId) {
+      const byId = game.folders.get(savedId);
+      if (byId) return { disabled: false, folder: byId };
+    }
+    const path = game.settings.get(MODULE_ID, pathSettingKey) || defaultPath;
+    return { disabled: false, folder: this.findJournalFolderByPath(path, fallbackKeyword) };
+  }
+
+  /* -------------------------------------------- */
   /*  Résolution de dossiers (nom ou chemin A/B)  */
   /* -------------------------------------------- */
 
@@ -129,21 +193,21 @@ export class EncagesDataManager {
   }
 
   static getHandouts() {
-    const path = game.settings.get(MODULE_ID, "handoutsFolderName") || "Aides de Jeu";
-    const folder = this.findJournalFolderByPath(path, "aide");
-    return this._collectJournalsFromFolder(folder, { withCategories: true });
+    const { disabled, folder } = this.resolveConfiguredFolder("handoutsFolderId", "handoutsFolderName", "Aides de Jeu", "aide");
+    if (disabled) return { folder: null, items: [], disabled: true };
+    return { ...this._collectJournalsFromFolder(folder, { withCategories: true }), disabled: false };
   }
 
   static getPoiList() {
-    const path = game.settings.get(MODULE_ID, "poiFolderPath") || "PNJ/Tuerie de Villegouge";
-    const folder = this.findJournalFolderByPath(path);
-    return this._collectJournalsFromFolder(folder, { withCategories: false });
+    const { disabled, folder } = this.resolveConfiguredFolder("poiFolderId", "poiFolderPath", "PNJ/Tuerie de Villegouge");
+    if (disabled) return { folder: null, items: [], disabled: true };
+    return { ...this._collectJournalsFromFolder(folder, { withCategories: false }), disabled: false };
   }
 
   static getColleaguesList() {
-    const path = game.settings.get(MODULE_ID, "colleaguesFolderPath") || "PNJ/Loi";
-    const folder = this.findJournalFolderByPath(path);
-    return this._collectJournalsFromFolder(folder, { withCategories: false });
+    const { disabled, folder } = this.resolveConfiguredFolder("colleaguesFolderId", "colleaguesFolderPath", "PNJ/Loi");
+    if (disabled) return { folder: null, items: [], disabled: true };
+    return { ...this._collectJournalsFromFolder(folder, { withCategories: false }), disabled: false };
   }
 
   static _collectJournalsFromFolder(folder, { withCategories = false } = {}) {
@@ -238,10 +302,16 @@ export class EncagesDataManager {
   }
 
   /* -------------------------------------------- */
-  /*  PV d'Enquête (Dossier SRA-2013/05-VG)       */
+  /*  PV / Rapports d'Enquête                     */
   /* -------------------------------------------- */
 
   static findPvJournal() {
+    const savedId = game.settings.get(MODULE_ID, "pvJournalId");
+    if (savedId === "__disabled__") return null;
+    if (savedId) {
+      const byId = game.journal.get(savedId);
+      if (byId) return byId;
+    }
     const targetName = (game.settings.get(MODULE_ID, "pvJournalName") || "Dossier SRA-2013/05-VG").trim().toLowerCase();
     let journal = game.journal.find(j => j.name.trim().toLowerCase() === targetName);
     if (journal) return journal;
@@ -301,9 +371,9 @@ export class EncagesDataManager {
       await page.update({ "ownership.default": levels.OBSERVER });
       game.socket.emit(SOCKET_NAME, {
         action: "notifyShare",
-        payload: { title: page.name, kind: "PV d'Enquête", uuid: page.uuid }
+        payload: { title: page.name, kind: "Rapport / PV", uuid: page.uuid }
       });
-      ui.notifications.info(`PV partagé : ${page.name}`);
+      ui.notifications.info(`Rapport / PV partagé : ${page.name}`);
       return true;
     } else {
       if (parentDef >= levels.OBSERVER) {
@@ -319,7 +389,7 @@ export class EncagesDataManager {
         if (updates.length) await journal.updateEmbeddedDocuments("JournalEntryPage", updates);
       }
       await page.update({ "ownership.default": levels.NONE });
-      ui.notifications.info(`PV masqué aux joueurs : ${page.name}`);
+      ui.notifications.info(`Rapport / PV masqué aux joueurs : ${page.name}`);
       return false;
     }
   }

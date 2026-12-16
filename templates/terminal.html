@@ -4,38 +4,46 @@
       <i class="fa-solid fa-shield-halved neq-brand-icon"></i>
       <div class="neq-brand-text">
         <span class="neq-brand-title">LE FICHIER // ENQUÊTE</span>
-        <span class="neq-brand-sub">SRA-2013/05-VG — {{#if isGM}}MJ{{else}}Enquêteur{{/if}}</span>
+        <span class="neq-brand-sub">{{#if caseSubtitle}}{{caseSubtitle}} — {{/if}}{{#if isGM}}MJ{{else}}Enquêteur{{/if}}</span>
       </div>
     </div>
 
     <nav class="neq-tabs">
+      {{#if showHandoutsTab}}
       <button type="button" class="neq-tab {{#if isHandoutsTab}}active{{/if}}" data-action="switchTab" data-tab="handouts">
         <i class="fa-solid fa-folder-open"></i>
         <span>Aides de Jeu</span>
         <span class="neq-badge">{{#if isGM}}{{sharedHandoutsCount}}/{{totalHandouts}}{{else}}{{totalHandouts}}{{/if}}</span>
         {{#if newHandoutsCount}}<span class="neq-badge neq-badge-new">{{newHandoutsCount}}</span>{{/if}}
       </button>
+      {{/if}}
 
+      {{#if showPvTab}}
       <button type="button" class="neq-tab {{#if isPvTab}}active{{/if}}" data-action="switchTab" data-tab="pv">
         <i class="fa-solid fa-file-shield"></i>
-        <span>PV</span>
+        <span>PV / Rapports</span>
         <span class="neq-badge">{{#if isGM}}{{sharedPvCount}}/{{totalPv}}{{else}}{{totalPv}}{{/if}}</span>
         {{#if newPvCount}}<span class="neq-badge neq-badge-new">{{newPvCount}}</span>{{/if}}
       </button>
+      {{/if}}
 
+      {{#if showPoiTab}}
       <button type="button" class="neq-tab {{#if isPoiTab}}active{{/if}}" data-action="switchTab" data-tab="poi">
         <i class="fa-solid fa-user-secret"></i>
         <span>Personnes d'intérêt</span>
         <span class="neq-badge">{{#if isGM}}{{sharedPoiCount}}/{{totalPoi}}{{else}}{{totalPoi}}{{/if}}</span>
         {{#if newPoiCount}}<span class="neq-badge neq-badge-new">{{newPoiCount}}</span>{{/if}}
       </button>
+      {{/if}}
 
+      {{#if showColleaguesTab}}
       <button type="button" class="neq-tab {{#if isColleaguesTab}}active{{/if}}" data-action="switchTab" data-tab="colleagues">
         <i class="fa-solid fa-user-shield"></i>
         <span>Collègues</span>
         <span class="neq-badge">{{#if isGM}}{{sharedColleaguesCount}}/{{totalColleagues}}{{else}}{{totalColleagues}}{{/if}}</span>
         {{#if newColleaguesCount}}<span class="neq-badge neq-badge-new">{{newColleaguesCount}}</span>{{/if}}
       </button>
+      {{/if}}
 
       <button type="button" class="neq-tab {{#if isRequestsTab}}active{{/if}}" data-action="switchTab" data-tab="requests">
         <i class="fa-solid fa-satellite-dish"></i>
@@ -51,6 +59,11 @@
     </nav>
 
     <div class="neq-topbar-actions">
+      {{#if isGM}}
+      <button type="button" class="neq-icon-btn" data-action="openConfig" title="Configurer les dossiers et le journal de rapports">
+        <i class="fa-solid fa-gear"></i>
+      </button>
+      {{/if}}
       <button type="button" class="neq-icon-btn" data-action="boardToggleMaximize" title="{{#if isMaximized}}Restaurer la taille{{else}}Agrandir la fenêtre{{/if}}">
         <i class="fa-solid {{#if isMaximized}}fa-compress{{else}}fa-expand{{/if}}"></i>
       </button>
@@ -84,6 +97,7 @@
           <div class="neq-empty-state">
             <i class="fa-solid fa-triangle-exclamation"></i>
             <p>Dossier <strong>« {{handoutsFolderName}} »</strong> introuvable.</p>
+            {{#if isGM}}<p class="neq-hint">Cliquez sur l'icône <i class="fa-solid fa-gear"></i> en haut à droite pour choisir votre dossier.</p>{{/if}}
           </div>
         {{else}}
           {{#if handoutGroups.length}}
@@ -208,7 +222,7 @@
   <section class="neq-split-pane">
     <aside class="neq-sidebar">
       <div class="neq-sidebar-controls">
-        <div class="neq-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="neq-search-input" value="{{searchQuery}}" placeholder="Filtrer les PV..." /></div>
+        <div class="neq-search-wrap"><i class="fa-solid fa-magnifying-glass"></i><input type="text" class="neq-search-input" value="{{searchQuery}}" placeholder="Filtrer les rapports / PV..." /></div>
         {{#if isGM}}
         <div class="neq-share-filters">
           <button type="button" class="neq-chip {{#if (eq shareFilter "all")}}active{{/if}}" data-action="setShareFilter" data-filter="all">Tous</button>
@@ -219,7 +233,11 @@
       </div>
       <div class="neq-list-scroll">
         {{#unless hasPvJournal}}
-          <div class="neq-empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>Journal <strong>« {{pvJournalName}} »</strong> introuvable.</p></div>
+          <div class="neq-empty-state">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>Journal <strong>« {{pvJournalName}} »</strong> introuvable.</p>
+            {{#if isGM}}<p class="neq-hint">Cliquez sur l'icône <i class="fa-solid fa-gear"></i> en haut à droite pour choisir votre Journal de rapports.</p>{{/if}}
+          </div>
         {{else}}
           <div class="neq-cat-group">
             <div class="neq-cat-header"><i class="fa-solid fa-book-bookmark"></i><span>{{pvJournalName}}</span><span class="neq-cat-count">{{pvPages.length}}</span></div>
@@ -245,7 +263,7 @@
               {{/each}}
             </ul>
             {{else}}
-            <div class="neq-empty-state"><i class="fa-solid fa-file-shield"></i><p>Aucun PV d'enquête disponible.</p></div>
+            <div class="neq-empty-state"><i class="fa-solid fa-file-shield"></i><p>Aucun rapport / PV disponible.</p></div>
             {{/if}}
           </div>
         {{/unless}}
@@ -281,7 +299,7 @@
           <section class="neq-item-notes-box">
             <div class="neq-notes-header"><i class="fa-solid fa-pen-nib"></i><span>Notes d'enquête des PJ ({{reader.notes.length}})</span></div>
             <form class="neq-note-form">
-              <textarea name="noteText" rows="2" placeholder="Ajouter une note ou observation sur ce PV..."></textarea>
+              <textarea name="noteText" rows="2" placeholder="Ajouter une note ou observation sur ce rapport..."></textarea>
               <button type="button" class="neq-btn neq-btn-primary" data-action="submitItemNote" data-uuid="{{reader.uuid}}"><i class="fa-solid fa-plus"></i><span>Ajouter</span></button>
             </form>
             {{#if reader.notes.length}}
@@ -300,7 +318,7 @@
           </section>
         </div>
       {{else}}
-        <div class="neq-reader-placeholder"><i class="fa-solid fa-file-shield"></i><h3>Dossier {{pvJournalName}}</h3><p>Sélectionnez un Procès-Verbal à gauche pour le consulter.</p></div>
+        <div class="neq-reader-placeholder"><i class="fa-solid fa-file-shield"></i><h3>{{pvJournalName}}</h3><p>Sélectionnez un rapport / PV à gauche pour le consulter.</p></div>
       {{/if}}
     </main>
   </section>
@@ -321,7 +339,11 @@
       </div>
       <div class="neq-list-scroll">
         {{#unless hasPoiFolder}}
-          <div class="neq-empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>Dossier <strong>« {{poiFolderName}} »</strong> introuvable.</p><p class="neq-hint">Paramètre par défaut : PNJ/Tuerie de Villegouge.</p></div>
+          <div class="neq-empty-state">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>Dossier <strong>« {{poiFolderName}} »</strong> introuvable.</p>
+            {{#if isGM}}<p class="neq-hint">Cliquez sur l'icône <i class="fa-solid fa-gear"></i> en haut à droite pour choisir votre dossier.</p>{{/if}}
+          </div>
         {{else}}
           <div class="neq-cat-group">
             <div class="neq-cat-header"><i class="fa-solid fa-user-secret"></i><span>{{poiFolderName}}</span><span class="neq-cat-count">{{poiItems.length}}</span></div>
@@ -431,7 +453,11 @@
       </div>
       <div class="neq-list-scroll">
         {{#unless hasColleaguesFolder}}
-          <div class="neq-empty-state"><i class="fa-solid fa-triangle-exclamation"></i><p>Dossier <strong>« {{colleaguesFolderName}} »</strong> introuvable.</p><p class="neq-hint">Paramètre par défaut : PNJ/Loi.</p></div>
+          <div class="neq-empty-state">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+            <p>Dossier <strong>« {{colleaguesFolderName}} »</strong> introuvable.</p>
+            {{#if isGM}}<p class="neq-hint">Cliquez sur l'icône <i class="fa-solid fa-gear"></i> en haut à droite pour choisir votre dossier.</p>{{/if}}
+          </div>
         {{else}}
           <div class="neq-cat-group">
             <div class="neq-cat-header"><i class="fa-solid fa-user-shield"></i><span>{{colleaguesFolderName}}</span><span class="neq-cat-count">{{colleagueItems.length}}</span></div>
@@ -520,7 +546,7 @@
           </section>
         </div>
       {{else}}
-        <div class="neq-reader-placeholder"><i class="fa-solid fa-user-shield"></i><h3>Annuaire des Collègues (Loi)</h3><p>Sélectionnez une fiche à gauche pour la consulter et y ajouter des notes.</p></div>
+        <div class="neq-reader-placeholder"><i class="fa-solid fa-user-shield"></i><h3>Annuaire des Collègues</h3><p>Sélectionnez une fiche à gauche pour la consulter et y ajouter des notes.</p></div>
       {{/if}}
     </main>
   </section>
@@ -541,7 +567,7 @@
           </div>
           <div class="neq-field">
             <label>Cible / Objet de la recherche *</label>
-            <input type="text" name="reqTarget" placeholder="Ex : Plaque AB-123-CD, 06 12 34..., M. Lombardi" required />
+            <input type="text" name="reqTarget" placeholder="Ex : Plaque AB-123-CD, 06 12 34..., Nom..." required />
           </div>
           <div class="neq-field">
             <label>Motif / Précisions</label>

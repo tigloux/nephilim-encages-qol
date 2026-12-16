@@ -1,0 +1,67 @@
+<div class="neq-config-body">
+  <p class="neq-config-intro">
+    Sélectionnez les dossiers de Journaux et le Journal de rapports à afficher dans <strong>Le Fichier</strong>.
+    Vous pouvez désactiver un onglet s'il n'est pas utilisé dans votre campagne.
+  </p>
+
+  <div class="neq-config-field">
+    <label for="neq-caseSubtitle"><i class="fa-solid fa-tag"></i> Référence / Sous-titre de l'enquête</label>
+    <input type="text" id="neq-caseSubtitle" name="caseSubtitle" value="{{caseSubtitle}}"
+           placeholder="Ex : Dossier SRA-2013/05-VG, Affaire Night City, Enquête..." />
+    <span class="neq-config-hint">Affiché dans la barre supérieure du terminal.</span>
+  </div>
+
+  <hr class="neq-config-sep" />
+
+  <div class="neq-config-field">
+    <label for="neq-handoutsFolderId"><i class="fa-solid fa-folder-open"></i> Dossier — Aides de Jeu</label>
+    <select id="neq-handoutsFolderId" name="handoutsFolderId">
+      <option value="" {{#if (eq handoutsFolderId "")}}selected{{/if}}>— Détection automatique (Aides de Jeu) —</option>
+      <option value="__disabled__" {{#if (eq handoutsFolderId "__disabled__")}}selected{{/if}}>✕ Désactiver cet onglet</option>
+      {{#each folders}}
+      <option value="{{this.id}}" {{#if (eq ../handoutsFolderId this.id)}}selected{{/if}}>{{this.path}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="neq-config-field">
+    <label for="neq-pvJournalId"><i class="fa-solid fa-file-shield"></i> Journal — Rapports / PV d'enquête</label>
+    <select id="neq-pvJournalId" name="pvJournalId">
+      <option value="" {{#if (eq pvJournalId "")}}selected{{/if}}>— Détection automatique (Dossier SRA-2013/05-VG) —</option>
+      <option value="__disabled__" {{#if (eq pvJournalId "__disabled__")}}selected{{/if}}>✕ Désactiver cet onglet</option>
+      {{#each journals}}
+      <option value="{{this.id}}" {{#if (eq ../pvJournalId this.id)}}selected{{/if}}>{{this.label}}</option>
+      {{/each}}
+    </select>
+    <span class="neq-config-hint">Chaque page de ce Journal apparaîtra comme un rapport/PV partageable individuellement.</span>
+  </div>
+
+  <div class="neq-config-field">
+    <label for="neq-poiFolderId"><i class="fa-solid fa-user-secret"></i> Dossier — Personnes d'intérêt</label>
+    <select id="neq-poiFolderId" name="poiFolderId">
+      <option value="" {{#if (eq poiFolderId "")}}selected{{/if}}>— Détection automatique (PNJ/Tuerie de Villegouge) —</option>
+      <option value="__disabled__" {{#if (eq poiFolderId "__disabled__")}}selected{{/if}}>✕ Désactiver cet onglet</option>
+      {{#each folders}}
+      <option value="{{this.id}}" {{#if (eq ../poiFolderId this.id)}}selected{{/if}}>{{this.path}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <div class="neq-config-field">
+    <label for="neq-colleaguesFolderId"><i class="fa-solid fa-user-shield"></i> Dossier — Collègues / Alliés</label>
+    <select id="neq-colleaguesFolderId" name="colleaguesFolderId">
+      <option value="" {{#if (eq colleaguesFolderId "")}}selected{{/if}}>— Détection automatique (PNJ/Loi) —</option>
+      <option value="__disabled__" {{#if (eq colleaguesFolderId "__disabled__")}}selected{{/if}}>✕ Désactiver cet onglet</option>
+      {{#each folders}}
+      <option value="{{this.id}}" {{#if (eq ../colleaguesFolderId this.id)}}selected{{/if}}>{{this.path}}</option>
+      {{/each}}
+    </select>
+  </div>
+
+  <footer class="neq-config-footer">
+    <button type="submit" class="neq-btn neq-btn-primary neq-btn-full">
+      <i class="fa-solid fa-floppy-disk"></i>
+      <span>Enregistrer la configuration</span>
+    </button>
+  </footer>
+</div>

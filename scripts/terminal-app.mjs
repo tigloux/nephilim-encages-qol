@@ -7,6 +7,7 @@ import {
   LINK_COLORS
 } from "./constants.mjs";
 import { EncagesDataManager } from "./data-manager.mjs";
+import { EncagesConfigApp } from "./config-app.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin, DialogV2 } = foundry.applications.api;
 
@@ -75,6 +76,7 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
     },
     actions: {
       switchTab: EncagesTerminalApp.#onSwitchTab,
+      openConfig: EncagesTerminalApp.#onOpenConfig,
       selectHandout: EncagesTerminalApp.#onSelectHandout,
       selectPoi: EncagesTerminalApp.#onSelectPoi,
       selectColleague: EncagesTerminalApp.#onSelectColleague,
@@ -148,8 +150,11 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
     return app;
   }
 
-  static open(tab = "handouts") {
-    const app = this.getInstance(tab);
+  static open(tab = null) {
+    const targetTab = tab && EncagesDataManager.isTabEnabled(tab)
+      ? tab
+      : (["handouts", "pv", "poi", "colleagues", "requests", "board"].find(t => EncagesDataManager.isTabEnabled(t)) || "requests");
+    const app = this.getInstance(targetTab);
     app.render({ force: true });
     return app;
   }
@@ -161,6 +166,10 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
 
   async _prepareContext(_options) {
     const isGM = game.user.isGM;
+    if (!EncagesDataManager.isTabEnabled(this.activeTab)) {
+      this.activeTab = ["handouts", "pv", "poi", "colleagues", "requests", "board"].find(t => EncagesDataManager.isTabEnabled(t)) || "requests";
+    }
+
     const { folder: handoutsFolder, items: allHandouts } = EncagesDataManager.getHandouts();
     const { journal: pvJournal, pages: allPvPages } = EncagesDataManager.getPvPages();
     const { folder: poiFolder, items: allPoi } = EncagesDataManager.getPoiList();
@@ -274,6 +283,11 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
 
     return {
       isGM,
+      caseSubtitle: game.settings.get(MODULE_ID, "caseSubtitle") || "",
+      showHandoutsTab: EncagesDataManager.isTabEnabled("handouts"),
+      showPvTab: EncagesDataManager.isTabEnabled("pv"),
+      showPoiTab: EncagesDataManager.isTabEnabled("poi"),
+      showColleaguesTab: EncagesDataManager.isTabEnabled("colleagues"),
       activeTab: this.activeTab,
       isHandoutsTab: this.activeTab === "handouts",
       isPvTab: this.activeTab === "pv",
@@ -524,7 +538,6 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
     viewport.addEventListener("pointerup", endPan);
     viewport.addEventListener("pointercancel", endPan);
 
-    // Double-clic sur un fil SVG -> ajouter un point d'angle
     canvas.querySelectorAll(".neq-board-link").forEach((polyEl) => {
       polyEl.addEventListener("dblclick", async (ev) => {
         ev.preventDefault();
@@ -540,7 +553,6 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
       });
     });
 
-    // Drag & Drop des punaises d'angle + clic droit pour supprimer l'angle
     canvas.querySelectorAll(".neq-bend-handle").forEach((handleEl) => {
       const linkId = handleEl.dataset.linkId;
       const pointIndex = Number(handleEl.dataset.pointIndex);
@@ -592,7 +604,6 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
       });
     });
 
-    // Drag & Drop des cartes
     canvas.querySelectorAll(".neq-board-card").forEach((cardEl) => {
       const cardId = cardEl.dataset.cardId;
 
@@ -644,7 +655,6 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
       });
     });
 
-    // Drop natif Foundry
     viewport.addEventListener("dragover", (ev) => {
       ev.preventDefault();
       viewport.classList.add("is-drop-target");
@@ -686,7 +696,7 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
           type: "handout",
           x, y,
           title: doc.name,
-          body: doc.documentName === "JournalEntryPage" ? "PV / Pièce d'enquête" : "Pièce du Fichier",
+          body: doc.documentName === "JournalEntryPage" ? "Rapport / Pièce" : "Pièce du Fichier",
           img,
           uuid: doc.uuid,
           color: "blue",
@@ -786,13 +796,14 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
     this.render({ force: false });
   }
 
-  /* -------------------------------------------- */
-  /*  Actions ApplicationV2                       */
-  /* -------------------------------------------- */
-
   static #onSwitchTab(_ev, target) {
     this.activeTab = target.dataset.tab;
     this.render({ force: false });
+  }
+
+  static #onOpenConfig() {
+    if (!game.user.isGM) return;
+    new EncagesConfigApp().render({ force: true });
   }
 
   static async #onSelectHandout(_ev, target) {
@@ -869,7 +880,7 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
     const page = journal?.pages.get(target.dataset.pageId);
     if (!journal || !page) return;
     await foundry.documents.collections.Journal.show(page, { force: false });
-    ui.notifications.info(`PV projeté aux joueurs : ${page.name}`);
+    ui.notifications.info(`Rapport / PV projeté aux joueurs : ${page.name}`);
   }
 
   static #onDetachCurrent(_ev, target) {
@@ -897,11 +908,11 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
 
     const isPerson = kind === "poi" || kind === "colleague";
     const bodyLabel = kind === "pv"
-      ? "PV d'Enquête (SRA-2013/05-VG)"
+      ? "Rapport / PV d'Enquête"
       : kind === "poi"
         ? "Personne d'intérêt"
         : kind === "colleague"
-          ? "Collègue (Loi)"
+          ? "Collègue"
           : "Aide de Jeu";
 
     const board = EncagesDataManager.getBoardData();
@@ -977,15 +988,9 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
 
     const docOptions = [
       `<option value="">— Aucune pièce liée —</option>`,
-      `<optgroup label="Aides de Jeu">`,
-      ...handouts.map(h => `<option value="${h.uuid}" ${h.uuid === req.linkedUuid ? "selected" : ""}>${foundry.utils.escapeHTML(h.name)}</option>`),
-      `</optgroup>`,
-      `<optgroup label="PV d'Enquête">`,
-      ...pvPages.map(p => `<option value="${p.uuid}" ${p.uuid === req.linkedUuid ? "selected" : ""}>${foundry.utils.escapeHTML(p.name)}</option>`),
-      `</optgroup>`,
-      `<optgroup label="Personnes d'intérêt">`,
-      ...poiItems.map(p => `<option value="${p.uuid}" ${p.uuid === req.linkedUuid ? "selected" : ""}>${foundry.utils.escapeHTML(p.name)}</option>`),
-      `</optgroup>`
+      ...(handouts.length ? [`<optgroup label="Aides de Jeu">`, ...handouts.map(h => `<option value="${h.uuid}" ${h.uuid === req.linkedUuid ? "selected" : ""}>${foundry.utils.escapeHTML(h.name)}</option>`), `</optgroup>`] : []),
+      ...(pvPages.length ? [`<optgroup label="Rapports / PV">`, ...pvPages.map(p => `<option value="${p.uuid}" ${p.uuid === req.linkedUuid ? "selected" : ""}>${foundry.utils.escapeHTML(p.name)}</option>`), `</optgroup>`] : []),
+      ...(poiItems.length ? [`<optgroup label="Personnes d'intérêt">`, ...poiItems.map(p => `<option value="${p.uuid}" ${p.uuid === req.linkedUuid ? "selected" : ""}>${foundry.utils.escapeHTML(p.name)}</option>`), `</optgroup>`] : [])
     ].join("");
 
     const result = await DialogV2.prompt({
@@ -1144,7 +1149,7 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
 
     const opts = [
       ...(handouts.length ? [`<optgroup label="Aides de Jeu">`, ...handouts.map(h => `<option value="${h.uuid}">${foundry.utils.escapeHTML(h.name)}</option>`), `</optgroup>`] : []),
-      ...(pvPages.length ? [`<optgroup label="PV d'Enquête">`, ...pvPages.map(p => `<option value="${p.uuid}">${foundry.utils.escapeHTML(p.name)}</option>`), `</optgroup>`] : []),
+      ...(pvPages.length ? [`<optgroup label="Rapports / PV">`, ...pvPages.map(p => `<option value="${p.uuid}">${foundry.utils.escapeHTML(p.name)}</option>`), `</optgroup>`] : []),
       ...(poiItems.length ? [`<optgroup label="Personnes d'intérêt">`, ...poiItems.map(p => `<option value="${p.uuid}">${foundry.utils.escapeHTML(p.name)}</option>`), `</optgroup>`] : []),
       ...(colItems.length ? [`<optgroup label="Collègues">`, ...colItems.map(c => `<option value="${c.uuid}">${foundry.utils.escapeHTML(c.name)}</option>`), `</optgroup>`] : [])
     ].join("");
@@ -1191,7 +1196,7 @@ export class EncagesTerminalApp extends HandlebarsApplicationMixin(ApplicationV2
       x: Math.round((-this.boardView.panX + 140 + offset) / this.boardView.zoom),
       y: Math.round((-this.boardView.panY + 100 + offset) / this.boardView.zoom),
       title: doc.name,
-      body: res.body || (doc.documentName === "JournalEntryPage" ? "PV d'Enquête" : "Pièce du Fichier"),
+      body: res.body || (doc.documentName === "JournalEntryPage" ? "Rapport / PV" : "Pièce du Fichier"),
       img,
       uuid: doc.uuid,
       color: "blue",

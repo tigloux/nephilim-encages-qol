@@ -2,7 +2,7 @@
   "id": "nephilim-encages-qol",
   "title": "Les Encagés — Le Fichier & Tableau d'Enquête (QoL)",
   "description": "Terminal central d'enquête pour la campagne Les Encagés (Nephilim 2E x Cthulhu Hack) : gestion et partage des Aides de Jeu, PV d'enquête (Dossier SRA-2013/05-VG), système de requêtes/réquisitions PJ-MJ et Tableau d'Enquête partagé interactif.",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "compatibility": {
     "minimum": "13",
     "verified": "14"

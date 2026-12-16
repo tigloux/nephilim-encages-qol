@@ -1,6 +1,6 @@
 /* ==========================================================================
-   Les Encagés QoL — Le Fichier & Tableau d'Enquête
-   Strictement confiné à .nephilim-encages-qol pour ne jamais impacter nephilim2e
+   Le Fichier & Tableau d'Enquête (System-Agnostic)
+   Strictement confiné à .nephilim-encages-qol
    ========================================================================== */
 
 .nephilim-encages-qol .window-content {
@@ -13,23 +13,12 @@
   flex-direction: column;
 }
 
-.nephilim-encages-qol .neq-shell {
-  display: flex;
-  flex-direction: column;
-  height: 100%;
-  min-height: 0;
-  width: 100%;
-}
+.nephilim-encages-qol .neq-shell { display: flex; flex-direction: column; height: 100%; min-height: 0; width: 100%; }
 
 .nephilim-encages-qol .neq-topbar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  padding: 8px 12px;
-  background: linear-gradient(90deg, #0b1324 0%, #13223b 60%, #0f172a 100%);
-  border-bottom: 2px solid #2563eb;
-  flex-shrink: 0;
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 8px 12px; background: linear-gradient(90deg, #0b1324 0%, #13223b 60%, #0f172a 100%);
+  border-bottom: 2px solid #2563eb; flex-shrink: 0;
 }
 
 .nephilim-encages-qol .neq-brand { display: flex; align-items: center; gap: 8px; }
@@ -51,6 +40,7 @@
 .nephilim-encages-qol .neq-badge-new { background: #10b981; color: #052e16; font-weight: 700; }
 .nephilim-encages-qol .neq-badge-warn { background: #f59e0b; color: #1c1917; font-weight: 700; }
 
+.nephilim-encages-qol .neq-topbar-actions { display: flex; align-items: center; gap: 6px; }
 .nephilim-encages-qol .neq-icon-btn {
   width: 30px; height: 30px; display: inline-flex; align-items: center; justify-content: center;
   border-radius: 6px; border: 1px solid #334155; background: #1e293b; color: #cbd5e1; cursor: pointer;
@@ -152,7 +142,6 @@
 .nephilim-encages-qol .neq-reader-image-wrap img { max-width: 100%; height: auto; border-radius: 4px; box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); }
 .nephilim-encages-qol .neq-reader-image-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
-/* --- Notes d'enquête des PJ --- */
 .nephilim-encages-qol .neq-item-notes-box { margin-top: 24px; padding: 14px 16px; border-radius: 8px; background: #1e293b; border: 1px solid #334155; color: #e2e8f0; }
 .nephilim-encages-qol .neq-notes-header { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 700; color: #38bdf8; text-transform: uppercase; letter-spacing: 0.04em; margin-bottom: 10px; }
 .nephilim-encages-qol .neq-note-form { display: flex; gap: 8px; align-items: flex-start; margin-bottom: 12px; }
@@ -171,7 +160,6 @@
 .nephilim-encages-qol .neq-empty-state i { font-size: 36px; margin-bottom: 10px; color: #475569; }
 .nephilim-encages-qol .neq-hint { font-size: 12px; color: #94a3b8; }
 
-/* --- Requêtes --- */
 .nephilim-encages-qol .neq-requests-pane { display: flex; flex: 1; min-height: 0; overflow: hidden; }
 .nephilim-encages-qol .neq-req-form-col { width: 360px; min-width: 300px; padding: 14px; background: #111827; border-right: 1px solid #1e293b; overflow-y: auto; }
 .nephilim-encages-qol .neq-panel-card { background: #1e293b; border: 1px solid #334155; border-radius: 8px; padding: 14px; }
@@ -208,7 +196,6 @@
 .nephilim-encages-qol .neq-req-response p { margin: 0; font-size: 12.5px; color: #e2e8f0; white-space: pre-wrap; }
 .nephilim-encages-qol .neq-req-attachment { margin-top: 8px; }
 
-/* --- Tableau d'Enquête --- */
 .nephilim-encages-qol .neq-board-pane { display: flex; flex-direction: column; flex: 1; min-height: 0; overflow: hidden; }
 .nephilim-encages-qol .neq-board-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 14px; background: #111827; border-bottom: 1px solid #334155; flex-wrap: wrap; flex-shrink: 0; }
 .nephilim-encages-qol .neq-board-group { display: flex; align-items: center; gap: 6px; }
@@ -275,6 +262,18 @@
 .nephilim-encages-qol .neq-card-author { font-size: 10px; opacity: 0.7; font-style: italic; }
 .nephilim-encages-qol .neq-card-open-btn { padding: 2px 7px; font-size: 10.5px; font-weight: 700; border-radius: 3px; border: 1px solid #2563eb; background: #2563eb; color: #fff; cursor: pointer; }
 .nephilim-encages-qol .neq-card-open-btn:hover { background: #1d4ed8; }
+
+/* --- Fenêtre de Configuration --- */
+.nephilim-encages-qol.neq-config-app .window-content { padding: 16px 18px; overflow-y: auto; }
+.nephilim-encages-qol .neq-config-body { display: flex; flex-direction: column; gap: 12px; }
+.nephilim-encages-qol .neq-config-intro { margin: 0; font-size: 12.5px; color: #cbd5e1; line-height: 1.4; }
+.nephilim-encages-qol .neq-config-sep { border: none; border-top: 1px solid #334155; margin: 2px 0; }
+.nephilim-encages-qol .neq-config-field { display: flex; flex-direction: column; gap: 4px; }
+.nephilim-encages-qol .neq-config-field label { font-size: 12.5px; font-weight: 700; color: #38bdf8; display: flex; align-items: center; gap: 6px; }
+.nephilim-encages-qol .neq-config-field input,
+.nephilim-encages-qol .neq-config-field select { width: 100%; background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 5px; padding: 6px 9px; font-size: 12.5px; }
+.nephilim-encages-qol .neq-config-hint { font-size: 11px; color: #94a3b8; }
+.nephilim-encages-qol .neq-config-footer { margin-top: 6px; }
 
 .neq-dialog-form { display: flex; flex-direction: column; gap: 10px; }
 .neq-dialog-form .form-group { display: flex; flex-direction: column; gap: 4px; }
